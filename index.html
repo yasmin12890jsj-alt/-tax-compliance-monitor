@@ -71,9 +71,9 @@
   <div id="app-root" class="min-h-screen flex flex-col pb-24">
 
     <!-- Mobile-Friendly Top Header -->
-    <header class="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md no-print">
+    <header id="app-header" class="hidden sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md no-print">
       <div class="mx-auto flex max-w-6xl items-center justify-between px-3 py-2.5 sm:px-6 gap-2">
-        <button onclick="navigateTo('dashboard')" class="flex items-center gap-2 text-start min-w-0">
+        <button onclick="navigateTo('welcome')" class="flex items-center gap-2 text-start min-w-0">
           <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-indigo-600 to-cyan-500 text-white shadow">
             <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
@@ -119,7 +119,7 @@
     <main id="page-container" class="mx-auto w-full max-w-6xl flex-1 px-3 py-4 sm:px-6 space-y-4"></main>
 
     <!-- Mobile-Optimized Bottom Navigation -->
-    <nav class="fixed bottom-0 inset-x-0 z-40 border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-[0_-4px_20px_rgba(0,0,0,0.06)] no-print">
+    <nav id="app-bottom-nav" class="hidden fixed bottom-0 inset-x-0 z-40 border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-[0_-4px_20px_rgba(0,0,0,0.06)] no-print">
       <div id="bottom-nav" class="mx-auto flex max-w-6xl items-center justify-start sm:justify-between gap-1 overflow-x-auto no-scrollbar px-2 py-1.5"></div>
     </nav>
   </div>
@@ -191,7 +191,7 @@
     const state = {
       lang: 'ar',
       dark: false,
-      page: 'calculator',
+      page: 'welcome',
       editingTxId: null,
       searchQuery: '',
       riskFilter: 'ALL',
@@ -208,6 +208,7 @@
     };
 
     const navKeys = [
+      'welcome',
       'calculator',
       'dashboard',
       'transactions',
@@ -223,6 +224,7 @@
 
     const navLabels = {
       ar: {
+        welcome: 'البداية',
         calculator: 'الحاسبة',
         dashboard: 'الرئيسية',
         transactions: 'المعاملات',
@@ -236,8 +238,9 @@
         security: 'الأمان'
       },
       fr: {
+        welcome: 'Accueil',
         calculator: 'Calcul',
-        dashboard: 'Accueil',
+        dashboard: 'Dashboard',
         transactions: 'Tx',
         invoices: 'Factures',
         auditor: 'Audit IA',
@@ -249,6 +252,7 @@
         security: 'Sécurité'
       },
       en: {
+        welcome: 'Start',
         calculator: 'Tax Calc',
         dashboard: 'Home',
         transactions: 'Tx',
@@ -264,6 +268,7 @@
     };
 
     const navIcons = {
+      welcome: '<svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>',
       dashboard: '<svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>',
       calculator: '<svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>',
       transactions: '<svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>',
@@ -735,12 +740,16 @@
     }
 
     function renderChrome() {
+      const isWelcome = state.page === 'welcome';
+      document.getElementById('app-header').classList.toggle('hidden', isWelcome);
+      document.getElementById('app-bottom-nav').classList.toggle('hidden', isWelcome);
+
       const L = navLabels[state.lang] || navLabels.ar;
       document.getElementById('header-page-title').textContent = `${L[state.page] || state.page} • ${state.config.fiscalYear}`;
       document.getElementById('role-badge').textContent = state.auth.role.toUpperCase();
       document.getElementById('fiscal-year-switcher').value = state.config.fiscalYear;
 
-      document.getElementById('bottom-nav').innerHTML = navKeys.map((key) => {
+      document.getElementById('bottom-nav').innerHTML = navKeys.filter((k) => k !== 'welcome').map((key) => {
         const active = state.page === key;
         return `
           <button onclick="navigateTo('${key}')" class="shrink-0 flex flex-col items-center justify-center gap-0.5 rounded-xl px-2.5 py-1.5 text-[10px] font-bold transition ${
@@ -755,6 +764,56 @@
 
     function renderPage() {
       const container = document.getElementById('page-container');
+
+      if (state.page === 'welcome') {
+        container.innerHTML = `
+          <section class="min-h-[82vh] flex items-center justify-center py-4">
+            <div class="w-full max-w-xl rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-xl text-center space-y-6">
+              <div class="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-tr from-indigo-600 to-cyan-500 text-white shadow-lg">
+                <svg class="h-11 w-11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+                </svg>
+              </div>
+
+              <div class="space-y-2">
+                <span class="inline-block rounded-full bg-indigo-100 dark:bg-indigo-950 px-3 py-1 text-xs font-extrabold text-indigo-700 dark:text-indigo-300">
+                  الجمهورية الجزائرية • DZD
+                </span>
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">TaxGuard AI</h1>
+                <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  منصة التدقيق والامتثال الضريبي والمالي لحساب TVA و IBS و IRG و IFU، وفحص الفواتير وتقييم المخاطر.
+                </p>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2 text-xs">
+                <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 p-3">
+                  <p class="font-extrabold text-indigo-600">TVA / IBS</p>
+                  <p class="text-[11px] text-slate-500 mt-0.5">حساب دقيق</p>
+                </div>
+                <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 p-3">
+                  <p class="font-extrabold text-cyan-600">0 - 100</p>
+                  <p class="text-[11px] text-slate-500 mt-0.5">مؤشر المخاطر</p>
+                </div>
+                <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 p-3">
+                  <p class="font-extrabold text-emerald-600">18 حساباً</p>
+                  <p class="text-[11px] text-slate-500 mt-0.5">مراقبة الامتثال</p>
+                </div>
+              </div>
+
+              <div class="space-y-2.5 pt-1">
+                <button onclick="navigateTo('dashboard')" class="w-full rounded-2xl bg-indigo-600 py-3.5 text-sm sm:text-base font-extrabold text-white hover:bg-indigo-700 shadow-md transition">
+                  الدخول إلى التطبيق
+                </button>
+                <button onclick="navigateTo('calculator')" class="w-full rounded-2xl border border-slate-300 dark:border-slate-700 py-2.5 text-xs sm:text-sm font-bold hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                  الانتقال مباشرة إلى حاسبة الضرائب
+                </button>
+              </div>
+            </div>
+          </section>
+        `;
+        return;
+      }
+
       const audit = runFullFinancialAudit();
       const yearTxs = state.transactions.filter((t) => !t.fiscalYear || t.fiscalYear === state.config.fiscalYear);
 
