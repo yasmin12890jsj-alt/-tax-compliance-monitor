@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TaxGuard AI — Fiscal Audit & Compliance (DZD)</title>
+  <title>TaxGuard AI — المنصة المتكاملة للتدقيق والامتثال الضريبي (الجزائر)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -11,11 +11,7 @@
       theme: {
         extend: {
           colors: {
-            brand: {
-              500: '#6366f1',
-              600: '#4f46e5',
-              700: '#4338ca'
-            }
+            brand: { 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca' }
           }
         }
       }
@@ -23,139 +19,155 @@
   </script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
-    body {
-      font-family: 'Cairo', 'Inter', sans-serif;
-    }
-    @keyframes pulseShield {
-      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 14px rgba(99, 102, 241, 0.55)); }
-      50% { transform: scale(1.07); filter: drop-shadow(0 0 26px rgba(34, 211, 238, 0.75)); }
-    }
-    @keyframes loadBar {
-      0% { width: 0%; }
-      100% { width: 100%; }
-    }
-    .shield-anim { animation: pulseShield 1.8s infinite ease-in-out; }
-    .progress-anim { animation: loadBar 1.2s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+    body { font-family: 'Cairo', 'Inter', sans-serif; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     @media print {
       header, nav, .no-print { display: none !important; }
       body { background: #fff !important; color: #000 !important; }
+      .print-card { border: 1px solid #cbd5e1 !important; box-shadow: none !important; }
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300">
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200">
 
-  <!-- Splash Screen -->
-  <div id="splash-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-950 text-white transition-opacity duration-500">
-    <div class="shield-anim mb-5 flex h-24 w-24 items-center justify-center rounded-3xl bg-gradient-to-tr from-indigo-600 to-cyan-500 shadow-2xl">
-      <svg class="h-14 w-14 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
-      </svg>
-    </div>
-    <h1 class="text-3xl font-extrabold bg-gradient-to-r from-indigo-400 to-cyan-300 bg-clip-text text-transparent">TaxGuard AI</h1>
-    <p class="mt-2 text-xs text-slate-400">Algerian Tax Compliance & Risk Engine (DZD)</p>
-    <div class="mt-7 h-1.5 w-52 overflow-hidden rounded-full bg-slate-800">
-      <div class="progress-anim h-full rounded-full bg-gradient-to-r from-indigo-500 to-cyan-400"></div>
+  <!-- Login / Security Gate Modal (Optional or Active Session) -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-extrabold">تسجيل الدخول والصلاحيات — TaxGuard AI</h2>
+        <button onclick="closeAuthModal()" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
+      </div>
+      <form onsubmit="handleLogin(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold mb-1">اسم المستخدم / المدقق</label>
+          <input id="auth-user" type="text" required placeholder="مثال: مدقق جبائي" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">رمز الحماية (PIN)</label>
+          <input id="auth-pin" type="password" required minlength="4" placeholder="****" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">الصلاحية</label>
+          <select id="auth-role" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm">
+            <option value="admin">مدير / مدقق رئيسي (كامل الصلاحيات)</option>
+            <option value="accountant">محاسب (إدخال وتعديل المعاملات والفواتير)</option>
+            <option value="viewer">مراجع / قراءة فقط (تصفح وتصدير التقارير)</option>
+          </select>
+        </div>
+        <button type="submit" class="w-full rounded-xl bg-indigo-600 py-2.5 text-sm font-extrabold text-white hover:bg-indigo-700">تفعيل الجلسة المحمية</button>
+      </form>
     </div>
   </div>
 
-  <!-- Application Root -->
-  <div id="app-root" class="hidden min-h-screen flex flex-col pb-24">
+  <!-- App Root -->
+  <div id="app-root" class="min-h-screen flex flex-col pb-24">
 
-    <!-- Header -->
-    <header class="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md">
-      <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
-        <button onclick="navigateTo('dashboard')" class="flex items-center gap-3 text-start">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md no-print">
+      <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 gap-2">
+        <button onclick="navigateTo('dashboard')" class="flex items-center gap-2.5 text-start">
           <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-tr from-indigo-600 to-cyan-500 text-white shadow">
             <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
             </svg>
           </div>
           <div>
-            <span class="text-base font-extrabold text-slate-900 dark:text-white">TaxGuard AI</span>
-            <p id="header-page-title" class="text-xs text-slate-500 dark:text-slate-400">الرئيسية</p>
+            <div class="flex items-center gap-2">
+              <span class="text-base font-extrabold">TaxGuard AI</span>
+              <span id="role-badge" class="rounded-full bg-indigo-100 dark:bg-indigo-950 px-2 py-0.5 text-[10px] font-extrabold text-indigo-700 dark:text-indigo-300">Admin</span>
+            </div>
+            <p id="header-page-title" class="text-xs text-slate-500 dark:text-slate-400">لوحة الذكاء المالي</p>
           </div>
         </button>
 
-        <div class="flex items-center gap-2">
-          <select id="lang-switcher" onchange="setLanguage(this.value)" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-2.5 py-2 text-xs font-bold focus:outline-none">
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <select id="fiscal-year-switcher" onchange="setFiscalYear(this.value)" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-2 py-1.5 text-xs font-bold">
+            <option value="2026">2026</option>
+            <option value="2025">2025</option>
+            <option value="2024">2024</option>
+          </select>
+
+          <select id="lang-switcher" onchange="setLanguage(this.value)" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-2 py-1.5 text-xs font-bold">
             <option value="ar">العربية</option>
             <option value="fr">FR</option>
             <option value="en">EN</option>
           </select>
 
-          <button onclick="toggleTheme()" aria-label="Theme" class="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
-            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+          <button onclick="openAuthModal()" title="الأمان والصلاحيات" class="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
           </button>
 
-          <div class="relative">
-            <button id="menu-btn" onclick="toggleMenu(event)" aria-label="Menu" class="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
-              <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
-                <circle cx="12" cy="5" r="2" />
-                <circle cx="12" cy="12" r="2" />
-                <circle cx="12" cy="19" r="2" />
-              </svg>
-            </button>
-
-            <div id="more-menu" class="invisible opacity-0 scale-95 pointer-events-none fixed md:absolute inset-x-4 md:inset-x-auto top-16 md:top-11 end-auto md:end-0 z-50 w-auto md:w-72 max-h-[78vh] overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2 shadow-2xl transition-all duration-200 origin-top-end">
-              <div id="menu-items-container" class="space-y-1"></div>
-            </div>
-          </div>
+          <button onclick="toggleTheme()" title="المظهر" class="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+          </button>
         </div>
       </div>
     </header>
 
     <!-- Feedback Banner -->
-    <div id="feedback-banner" class="hidden mx-auto w-full max-w-6xl px-4 pt-4 sm:px-6 no-print"></div>
+    <div id="feedback-banner" class="hidden mx-auto w-full max-w-7xl px-4 pt-3 sm:px-6 no-print"></div>
 
-    <!-- Main Page Content -->
-    <main id="page-container" class="mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:px-6 space-y-5"></main>
+    <!-- Main Content -->
+    <main id="page-container" class="mx-auto w-full max-w-7xl flex-1 px-4 py-5 sm:px-6 space-y-5"></main>
 
-    <!-- 10-Icon Bottom Navigation Bar -->
-    <nav class="fixed bottom-0 inset-x-0 z-40 border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
-      <div id="bottom-nav-10" class="mx-auto flex max-w-6xl items-center justify-between gap-1 overflow-x-auto no-scrollbar px-2 py-2"></div>
+    <!-- 12-Icon Bottom Navigation Bar -->
+    <nav class="fixed bottom-0 inset-x-0 z-40 border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-[0_-4px_20px_rgba(0,0,0,0.06)] no-print">
+      <div id="bottom-nav" class="mx-auto flex max-w-7xl items-center justify-between gap-1 overflow-x-auto no-scrollbar px-2 py-2"></div>
     </nav>
   </div>
 
   <script>
-    const STORAGE_TX = 'taxguard_dz_fixed_tx_v1';
-    const STORAGE_ACC = 'taxguard_dz_fixed_acc_v1';
-    const STORAGE_CFG = 'taxguard_dz_fixed_cfg_v1';
-    const STORAGE_ACT = 'taxguard_dz_fixed_act_v1';
+    const DB_KEYS = {
+      TX: 'tg_dz_v3_transactions',
+      INV: 'tg_dz_v3_invoices',
+      ACC: 'tg_dz_v3_accounts',
+      CFG: 'tg_dz_v3_config',
+      LOG: 'tg_dz_v3_audit_logs',
+      AUTH: 'tg_dz_v3_auth'
+    };
 
     const defaultConfig = {
       companyName: '',
       nif: '',
       nis: '',
       ifu: '',
-      standardVat: 19,
-      reducedVat: 9,
-      cashLimitDzd: 100000
+      fiscalYear: '2026',
+      taxRegime: 'reel', // reel | ifu
+      tvaStandard: 19,
+      tvaReduced: 9,
+      ibsRate: 26, // 19% production, 23% tourism/btph, 26% trade/services
+      ifuRate: 5, // 5% production/sale, 12% services
+      latePenaltyRate: 10,
+      monthlyLateRate: 3,
+      cashCeilingDzd: 100000,
+      legalRef: 'قانون الضرائب المباشرة والرسوم المماثلة + قانون الرسم على رقم الأعمال (الجزائر)',
+      lastLegalUpdate: '2026-01-01'
     };
 
+    // الـ 18 حساباً المحاسبياً المحفوظة مع إمكانية التعديل والمراقبة
     const defaultAccounts = [
-      { code: '101', name: 'رأس المال والاحتياطات', group: 'رؤوس الأموال', debit: 0, credit: 600000, vatRate: 0, deductible: true, cash: false, hasInvoice: true },
-      { code: '213', name: 'البناءات والمنشآت', group: 'الأصول الثابتة', debit: 450000, credit: 0, vatRate: 19, deductible: true, cash: false, hasInvoice: true },
-      { code: '2183', name: 'معدات المكتب والمعلوماتية', group: 'الأصول الثابتة', debit: 140000, credit: 0, vatRate: 19, deductible: true, cash: false, hasInvoice: true },
-      { code: '30', name: 'مخزون المواد واللوازم', group: 'المخزونات', debit: 185000, credit: 0, vatRate: 19, deductible: true, cash: false, hasInvoice: true },
-      { code: '401', name: 'موردو المخزونات والخدمات', group: 'الخصوم الجارية', debit: 40000, credit: 210000, vatRate: 19, deductible: true, cash: false, hasInvoice: true },
-      { code: '411', name: 'الزبائن والحسابات الملحقة', group: 'الأصول الجارية', debit: 260000, credit: 50000, vatRate: 19, deductible: true, cash: false, hasInvoice: true },
-      { code: '4456', name: 'TVA القابلة للخصم (Déductible)', group: 'الضرائب والرسوم', debit: 62000, credit: 8500, vatRate: 19, deductible: false, cash: false, hasInvoice: true },
-      { code: '4457', name: 'TVA المحصلة (Collectée)', group: 'الضرائب والرسوم', debit: 0, credit: 98000, vatRate: 19, deductible: true, cash: false, hasInvoice: true },
-      { code: '512', name: 'البنوك والحسابات الجارية', group: 'الخزينة', debit: 390000, credit: 175000, vatRate: 0, deductible: true, cash: false, hasInvoice: true },
-      { code: '53', name: 'الصندوق (الدفع النقدي)', group: 'الخزينة', debit: 165000, credit: 135000, vatRate: 0, deductible: true, cash: true, hasInvoice: true },
-      { code: '601', name: 'المشتريات المخزنة', group: 'الأعباء', debit: 195000, credit: 0, vatRate: 19, deductible: true, cash: false, hasInvoice: true },
-      { code: '613', name: 'الإيجارات والأعباء الإيجارية', group: 'الأعباء', debit: 85000, credit: 0, vatRate: 19, deductible: true, cash: false, hasInvoice: true },
-      { code: '622', name: 'أتعاب الاستشارة والخبرات', group: 'الأعباء', debit: 55000, credit: 0, vatRate: 19, deductible: true, cash: false, hasInvoice: true },
-      { code: '625', name: 'التنقلات والاستقبالات والهدايا', group: 'الأعباء', debit: 78000, credit: 0, vatRate: 19, deductible: false, cash: true, hasInvoice: false },
-      { code: '626', name: 'مصاريف البريد والاتصالات', group: 'الأعباء', debit: 24000, credit: 0, vatRate: 19, deductible: true, cash: false, hasInvoice: true },
-      { code: '64', name: 'الضرائب والرسوم المماثلة', group: 'الأعباء', debit: 42000, credit: 0, vatRate: 0, deductible: false, cash: false, hasInvoice: true },
-      { code: '695', name: 'الضرائب على الأرباح (IBS / IRG)', group: 'الضرائب والرسوم', debit: 95000, credit: 0, vatRate: 0, deductible: false, cash: false, hasInvoice: true },
-      { code: '706', name: 'تقديم الخدمات والإيرادات', group: 'الإيرادات', debit: 0, credit: 520000, vatRate: 19, deductible: true, cash: false, hasInvoice: true }
+      { code: '101', name: 'رأس المال والاحتياطات', group: 'رؤوس الأموال', debit: 0, credit: 0, vatRate: 0, deductible: true, cash: false, hasInvoice: true, declared: true },
+      { code: '213', name: 'البناءات والمنشآت', group: 'الأصول الثابتة', debit: 0, credit: 0, vatRate: 19, deductible: true, cash: false, hasInvoice: true, declared: true },
+      { code: '2183', name: 'معدات المكتب والمعلوماتية', group: 'الأصول الثابتة', debit: 0, credit: 0, vatRate: 19, deductible: true, cash: false, hasInvoice: true, declared: true },
+      { code: '30', name: 'مخزون المواد واللوازم', group: 'المخزونات', debit: 0, credit: 0, vatRate: 19, deductible: true, cash: false, hasInvoice: true, declared: true },
+      { code: '401', name: 'موردو المخزونات والخدمات', group: 'الخصوم الجارية', debit: 0, credit: 0, vatRate: 19, deductible: true, cash: false, hasInvoice: true, declared: true },
+      { code: '411', name: 'الزبائن والحسابات الملحقة', group: 'الأصول الجارية', debit: 0, credit: 0, vatRate: 19, deductible: true, cash: false, hasInvoice: true, declared: true },
+      { code: '4456', name: 'TVA القابلة للخصم (Déductible)', group: 'الضرائب والرسوم', debit: 0, credit: 0, vatRate: 19, deductible: true, cash: false, hasInvoice: true, declared: true },
+      { code: '4457', name: 'TVA المحصلة (Collectée)', group: 'الضرائب والرسوم', debit: 0, credit: 0, vatRate: 19, deductible: true, cash: false, hasInvoice: true, declared: true },
+      { code: '512', name: 'البنوك والحسابات الجارية', group: 'الخزينة', debit: 0, credit: 0, vatRate: 0, deductible: true, cash: false, hasInvoice: true, declared: true },
+      { code: '53', name: 'الصندوق (الدفع النقدي)', group: 'الخزينة', debit: 0, credit: 0, vatRate: 0, deductible: true, cash: true, hasInvoice: true, declared: true },
+      { code: '601', name: 'المشتريات المخزنة', group: 'الأعباء', debit: 0, credit: 0, vatRate: 19, deductible: true, cash: false, hasInvoice: true, declared: true },
+      { code: '613', name: 'الإيجارات والأعباء الإيجارية', group: 'الأعباء', debit: 0, credit: 0, vatRate: 19, deductible: true, cash: false, hasInvoice: true, declared: true },
+      { code: '622', name: 'أتعاب الاستشارة والخبرات', group: 'الأعباء', debit: 0, credit: 0, vatRate: 19, deductible: true, cash: false, hasInvoice: true, declared: true },
+      { code: '625', name: 'التنقلات والاستقبالات والهدايا', group: 'الأعباء', debit: 0, credit: 0, vatRate: 19, deductible: false, cash: true, hasInvoice: true, declared: true },
+      { code: '626', name: 'مصاريف البريد والاتصالات', group: 'الأعباء', debit: 0, credit: 0, vatRate: 19, deductible: true, cash: false, hasInvoice: true, declared: true },
+      { code: '64', name: 'الضرائب والرسوم المماثلة', group: 'الضرائب والرسوم', debit: 0, credit: 0, vatRate: 0, deductible: false, cash: false, hasInvoice: true, declared: true },
+      { code: '695', name: 'الضرائب على الأرباح (IBS / IRG)', group: 'الضرائب والرسوم', debit: 0, credit: 0, vatRate: 0, deductible: false, cash: false, hasInvoice: true, declared: true },
+      { code: '706', name: 'تقديم الخدمات والإيرادات', group: 'الإيرادات', debit: 0, credit: 0, vatRate: 19, deductible: true, cash: false, hasInvoice: true, declared: true }
     ];
 
-    function loadJson(key, fallback) {
+    function dbRead(key, fallback) {
       try {
         const raw = localStorage.getItem(key);
         return raw ? JSON.parse(raw) : fallback;
@@ -164,9 +176,9 @@
       }
     }
 
-    function saveJson(key, value) {
+    function dbWrite(key, data) {
       try {
-        localStorage.setItem(key, JSON.stringify(value));
+        localStorage.setItem(key, JSON.stringify(data));
       } catch (_) {}
     }
 
@@ -174,423 +186,467 @@
       lang: 'ar',
       dark: false,
       page: 'dashboard',
-      menuOpen: false,
       editingTxId: null,
-      selectedTxId: null,
       searchQuery: '',
-      statusFilter: 'ALL',
-      dateFrom: '',
-      dateTo: '',
-      calcPreview: null,
-      aiQuestion: '',
-      aiReply: 'المساعد الذكي جاهز: يقرأ معاملاتكِ الفعلية والحسابات الـ 18 ويستخرج التحليلات والاستنتاجات.',
-      transactions: loadJson(STORAGE_TX, []),
-      accounts: loadJson(STORAGE_ACC, defaultAccounts),
-      config: { ...defaultConfig, ...loadJson(STORAGE_CFG, {}) },
-      activities: loadJson(STORAGE_ACT, [])
+      riskFilter: 'ALL',
+      periodFilter: 'ALL',
+      simIncomeDeltaPct: 0,
+      simExpenseDeltaPct: 0,
+      simVatRate: 19,
+      calcOutput: null,
+      aiQuery: '',
+      aiResponse: '',
+      auth: dbRead(DB_KEYS.AUTH, { user: 'مدقق افتراضي', role: 'admin', loggedIn: false }),
+      config: { ...defaultConfig, ...dbRead(DB_KEYS.CFG, {}) },
+      transactions: dbRead(DB_KEYS.TX, []),
+      invoices: dbRead(DB_KEYS.INV, []),
+      accounts: dbRead(DB_KEYS.ACC, defaultAccounts),
+      auditLogs: dbRead(DB_KEYS.LOG, [])
     };
 
-    const bottom10Keys = [
-      'dashboard',
-      'transactions',
-      'calculator',
-      'risk',
-      'assistant',
-      'files',
-      'reports',
-      'regulations',
-      'activity',
-      'settings'
+    const navKeys = [
+      'dashboard',   // 6. Financial Intelligence Dashboard
+      'calculator',  // 1. Advanced Tax Calculator (TVA, IBS, IRG, Penalties)
+      'transactions',// المعاملات والقيود
+      'invoices',    // 3. Smart Invoice Analyzer (PDF/Images + Duplicates)
+      'auditor',     // 2. AI Financial Auditor
+      'risk',        // 4. Tax Risk Detection (Score 0-100 + Low/Med/High/Critical)
+      'compliance',  // 5. Compliance Monitoring (18 Accounts + Deadlines)
+      'simulator',   // 8. What-If Tax Simulator
+      'reports',     // 7. Advanced Reports (PDF / Excel CSV)
+      'legal',       // 10. Legal Accuracy & Algeria Rules
+      'security'     // 9. Database & Security + Audit Logs + Backup
     ];
 
-    const menuExtraKeys = [
-      'files',
-      'reports',
-      'regulations',
-      'activity',
-      'settings'
-    ];
-
-    const icons = {
-      dashboard: '<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>',
-      transactions: '<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>',
-      calculator: '<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>',
-      risk: '<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>',
-      assistant: '<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>',
-      files: '<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>',
-      reports: '<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>',
-      regulations: '<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>',
-      activity: '<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
-      settings: '<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>'
-    };
-
-    const dict = {
+    const navLabels = {
       ar: {
-        dir: 'rtl',
-        labels: {
-          dashboard: 'الرئيسية',
-          transactions: 'المعاملات',
-          calculator: 'الحاسبة',
-          risk: 'المخاطر',
-          assistant: 'المساعد',
-          files: 'الملفات',
-          reports: 'التقارير',
-          regulations: 'اللوائح',
-          activity: 'السجل',
-          settings: 'الإعدادات'
-        }
+        dashboard: 'لوحة الذكاء',
+        calculator: 'حاسبة الضرائب',
+        transactions: 'المعاملات',
+        invoices: 'الفواتير الذكية',
+        auditor: 'المدقق الذكي',
+        risk: 'تقييم المخاطر',
+        compliance: 'مراقبة الامتثال',
+        simulator: 'محاكي What-If',
+        reports: 'التقارير',
+        legal: 'المرجع القانوني',
+        security: 'الأمان والنسخ'
       },
       fr: {
-        dir: 'ltr',
-        labels: {
-          dashboard: 'Accueil',
-          transactions: 'Transactions',
-          calculator: 'Calculateur',
-          risk: 'Risques',
-          assistant: 'Assistant IA',
-          files: 'Fichiers',
-          reports: 'Rapports',
-          regulations: 'Règles',
-          activity: 'Activité',
-          settings: 'Paramètres'
-        }
+        dashboard: 'Dashboard',
+        calculator: 'Calculateur',
+        transactions: 'Transactions',
+        invoices: 'Factures IA',
+        auditor: 'Auditeur IA',
+        risk: 'Risques (0-100)',
+        compliance: 'Conformité',
+        simulator: 'Simulateur',
+        reports: 'Rapports',
+        legal: 'Législation DZ',
+        security: 'Sécurité & DB'
       },
       en: {
-        dir: 'ltr',
-        labels: {
-          dashboard: 'Dashboard',
-          transactions: 'Transactions',
-          calculator: 'Calculator',
-          risk: 'Risks',
-          assistant: 'AI Assistant',
-          files: 'Files',
-          reports: 'Reports',
-          regulations: 'Regulations',
-          activity: 'Activity',
-          settings: 'Settings'
-        }
+        dashboard: 'Dashboard',
+        calculator: 'Tax Calc',
+        transactions: 'Transactions',
+        invoices: 'Smart Invoices',
+        auditor: 'AI Auditor',
+        risk: 'Risk Score',
+        compliance: 'Compliance',
+        simulator: 'What-If Sim',
+        reports: 'Reports',
+        legal: 'Legal Rules',
+        security: 'Security & DB'
       }
+    };
+
+    const navIcons = {
+      dashboard: '<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>',
+      calculator: '<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>',
+      transactions: '<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>',
+      invoices: '<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>',
+      auditor: '<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>',
+      risk: '<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>',
+      compliance: '<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
+      simulator: '<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/></svg>',
+      reports: '<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>',
+      legal: '<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>',
+      security: '<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>'
     };
 
     function round2(n) {
       return Math.round((Number(n) + Number.EPSILON) * 100) / 100;
     }
 
-    function formatDZD(val) {
-      return `${round2(val).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} DZD`;
+    function formatDZD(v) {
+      return `${round2(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} DZD`;
     }
 
-    function showBanner(type, msg) {
-      const el = document.getElementById('feedback-banner');
-      const cls = {
-        success: 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200',
-        error: 'border-rose-300 bg-rose-50 text-rose-800 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-200',
-        info: 'border-indigo-300 bg-indigo-50 text-indigo-800 dark:border-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-200'
+    function canEdit() {
+      return state.auth.role === 'admin' || state.auth.role === 'accountant';
+    }
+
+    function canAdmin() {
+      return state.auth.role === 'admin';
+    }
+
+    function recordAuditLog(action, detail) {
+      state.auditLogs.unshift({
+        id: Date.now() + Math.random(),
+        user: state.auth.user,
+        role: state.auth.role,
+        action,
+        detail,
+        timestamp: new Date().toLocaleString('ar-DZ')
+      });
+      if (state.auditLogs.length > 100) state.auditLogs.pop();
+      dbWrite(DB_KEYS.LOG, state.auditLogs);
+    }
+
+    function showToast(type, msg) {
+      const box = document.getElementById('feedback-banner');
+      const styles = {
+        success: 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200',
+        error: 'border-rose-300 bg-rose-50 text-rose-800 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-200',
+        info: 'border-indigo-300 bg-indigo-50 text-indigo-800 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-200'
       }[type] || 'border-indigo-300 bg-indigo-50 text-indigo-800';
-      el.className = 'mx-auto w-full max-w-6xl px-4 pt-4 sm:px-6 no-print';
-      el.innerHTML = `<div class="rounded-xl border px-4 py-3 text-xs sm:text-sm font-bold ${cls}">${msg}</div>`;
-      el.classList.remove('hidden');
+      box.className = 'mx-auto w-full max-w-7xl px-4 pt-3 sm:px-6 no-print';
+      box.innerHTML = `<div class="rounded-xl border px-4 py-3 text-xs sm:text-sm font-bold ${styles}">${msg}</div>`;
+      box.classList.remove('hidden');
     }
 
-    function hideBanner() {
-      const el = document.getElementById('feedback-banner');
-      el.classList.add('hidden');
-      el.innerHTML = '';
+    function clearToast() {
+      const box = document.getElementById('feedback-banner');
+      box.classList.add('hidden');
+      box.innerHTML = '';
     }
 
-    function logActivity(text) {
-      state.activities.unshift({ id: Date.now() + Math.random(), text, time: new Date().toLocaleString('ar-DZ') });
-      if (state.activities.length > 40) state.activities.pop();
-      saveJson(STORAGE_ACT, state.activities);
+    // 1. Advanced Tax Calculator Engine (TVA, IBS, IRG, Penalties, Remaining)
+    function calculateAlgerianTaxes({ revenueHT, deductibleExpenseHT, nonDeductibleExpenseHT, vatRate, regime, ibsRate, ifuRate, irgAnnualBracketTax, paidTax, monthsLate }) {
+      const rev = Math.max(0, Number(revenueHT) || 0);
+      const dedExp = Math.max(0, Number(deductibleExpenseHT) || 0);
+      const nonDedExp = Math.max(0, Number(nonDedExpenseHT) || 0);
+      const rate = Math.max(0, Number(vatRate) || 0);
+      const paid = Math.max(0, Number(paidTax) || 0);
+      const lateM = Math.max(0, Math.floor(Number(monthsLate) || 0));
+
+      const tvaCollected = regime === 'ifu' ? 0 : round2((rev * rate) / 100);
+      const tvaDeductible = regime === 'ifu' ? 0 : round2((dedExp * rate) / 100);
+      const netTvaDue = round2(Math.max(0, tvaCollected - tvaDeductible));
+
+      const accountingProfit = round2(rev - (dedExp + nonDedExp));
+      const fiscalProfit = round2(Math.max(0, rev - dedExp)); // إعادة إدماج الأعباء غير القابلة للخصم
+
+      let directTaxDue = 0;
+      let directTaxLabel = '';
+
+      if (regime === 'ifu') {
+        directTaxDue = round2((rev * (Number(ifuRate) || 5)) / 100);
+        directTaxLabel = `IFU (${ifuRate}%)`;
+      } else if (regime === 'irg') {
+        // حساب IRG على الربح الجبائي الصافي وفق الشرائح التصاعدية المبسطة أو القيمة المدخلة
+        directTaxDue = irgAnnualBracketTax > 0 ? round2(irgAnnualBracketTax) : computeProgressiveIRG(fiscalProfit);
+        directTaxLabel = 'IRG (الأرباح المهنية / التصاعدي)';
+      } else {
+        directTaxDue = round2((fiscalProfit * (Number(ibsRate) || 26)) / 100);
+        directTaxLabel = `IBS (${ibsRate}%)`;
+      }
+
+      const totalTaxBeforePenalty = round2(netTvaDue + directTaxDue);
+      const remainingBase = round2(Math.max(0, totalTaxBeforePenalty - paid));
+
+      // غرامات التأخر: 10% غرامة أساسية + 3% عن كل شهر تأخير (بحد أقصى 25% للزيادات الشهرية)
+      let penaltyAmount = 0;
+      if (lateM > 0 && remainingBase > 0) {
+        const basePenPct = Number(state.config.latePenaltyRate) || 10;
+        const monthlyPct = Math.min(25, lateM * (Number(state.config.monthlyLateRate) || 3));
+        penaltyAmount = round2((remainingBase * (basePenPct + monthlyPct)) / 100);
+      }
+
+      const totalRemainingWithPenalty = round2(remainingBase + penaltyAmount);
+
+      return {
+        rev,
+        dedExp,
+        nonDedExp,
+        tvaCollected,
+        tvaDeductible,
+        netTvaDue,
+        accountingProfit,
+        fiscalProfit,
+        directTaxLabel,
+        directTaxDue,
+        totalTaxBeforePenalty,
+        paid,
+        remainingBase,
+        lateM,
+        penaltyAmount,
+        totalRemainingWithPenalty
+      };
     }
 
-    function detectTxRisk(tx) {
+    function computeProgressiveIRG(annualNetIncome) {
+      // شرائح IRG السنوية الجزائرية المرجعية (معفاة حتى 240,000 دج)
+      const inc = Math.max(0, Number(annualNetIncome) || 0);
+      if (inc <= 240000) return 0;
+      let tax = 0;
+      if (inc > 240000) tax += Math.min(inc - 240000, 240000) * 0.23;
+      if (inc > 480000) tax += Math.min(inc - 480000, 480000) * 0.27;
+      if (inc > 960000) tax += Math.min(inc - 960000, 960000) * 0.30;
+      if (inc > 1920000) tax += Math.min(inc - 1920000, 1920000) * 0.33;
+      if (inc > 3840000) tax += (inc - 3840000) * 0.35;
+      return round2(tax);
+    }
+
+    // 4. Tax Risk Detection (Score 0 - 100 + Low / Medium / High / Critical)
+    function evaluateTransactionRisk(tx) {
       const ht = Math.max(0, Number(tx.ht) || 0);
       const rate = Math.max(0, Number(tx.vatRate) || 0);
       const tva = round2((ht * rate) / 100);
       const ttc = round2(ht + tva);
-      const stdVat = Number(state.config.standardVat) || 19;
-      const redVat = Number(state.config.reducedVat) || 9;
       const cashLimit = Number(state.config.cashLimitDzd) || 100000;
+      const stdVat = Number(state.config.tvaStandard) || 19;
+      const redVat = Number(state.config.tvaReduced) || 9;
 
+      let score = 0;
       const reasons = [];
-      const actions = [];
-      let level = 'low';
+      const fixes = [];
+
+      if (!tx.hasInvoice) {
+        score += 40;
+        reasons.push('غياب الفاتورة الرسمية المؤيدة للعملية (+40 نقطة خطر).');
+        fixes.push('إرفاق فاتورة قانونية مستوفاة لبيانات المورد والـ NIF.');
+      }
 
       if (tx.type === 'personal') {
-        level = 'high';
-        reasons.push('مصروف شخصي/غير مبرر يُستبعد من الخصم الضريبي.');
-        actions.push('فصل المصروف عن حسابات النشاط المهني.');
+        score += 35;
+        reasons.push('مصروف شخصي أو غير مرتبط بالاستغلال (+35 نقطة خطر).');
+        fixes.push('إعادة إدماجه في النتيجة الجبائية وعدم خصم TVA الخاصة به.');
       }
-      if (!tx.hasInvoice) {
-        level = 'high';
-        reasons.push('غياب الفاتورة النظامية المرفقة.');
-        actions.push('إرفاق فاتورة رسمية مستوفاة الشروط.');
-      }
+
       if (tx.payment === 'cash' && ttc > cashLimit) {
-        if (level !== 'high') level = 'medium';
-        reasons.push(`الدفع النقدي (${formatDZD(ttc)}) يتجاوز الحد المرجعي (${formatDZD(cashLimit)}).`);
-        actions.push('اعتماد الدفع البنكي أو الإلكتروني وتوثيق العملية.');
+        score += 25;
+        reasons.push(`تجاوز سقف الدفع النقدي (${formatDZD(ttc)} > ${formatDZD(cashLimit)}) (+25 نقطة خطر).`);
+        fixes.push('تسوية العمليات التي تفوق السقف عن طريق البنك أو الدفع الإلكتروني.');
       }
+
       if ((tx.type === 'sale' || tx.type === 'purchase') && rate !== stdVat && rate !== redVat && rate !== 0) {
-        if (level !== 'high') level = 'medium';
-        reasons.push(`نسبة TVA (${rate}%) تختلف عن المعدلين المرجعيين (${stdVat}% و ${redVat}%).`);
-        actions.push('التحقق من المعدل المطبق حسب طبيعة النشاط.');
+        score += 15;
+        reasons.push(`نسبة TVA (${rate}%) غير مطابقة للنسب القانونية (${stdVat}% / ${redVat}%) (+15 نقطة).`);
+        fixes.push('تصحيح نسبة TVA حسب الجدول القانوني للسلعة أو الخدمة.');
       }
+
+      if (!tx.nif || String(tx.nif).trim().length < 10) {
+        score += 15;
+        reasons.push('رقم التعريف الجبائي (NIF) غير مكتمل (+15 نقطة).');
+        fixes.push('التحقق من NIF المتعامل وإدخاله كاملاً.');
+      }
+
+      if (tx.declared === false) {
+        score += 20;
+        reasons.push('العملية غير مدرجة في التصريح الضريبي الدوري (+20 نقطة).');
+        fixes.push('إدراج العملية في تصريح G50 أو التصريح السنوي لتفادي الغرامات.');
+      }
+
+      score = Math.min(100, score);
+
+      let category = 'Low';
+      if (score >= 75) category = 'Critical';
+      else if (score >= 50) category = 'High';
+      else if (score >= 20) category = 'Medium';
+
       if (reasons.length === 0) {
-        reasons.push('المعاملة متسقة مع قواعد الفحص الحالية.');
-        actions.push('لا يوجد إجراء تصحيحي مطلوب.');
+        reasons.push('جميع المؤشرات متوافقة ولا توجد مخالفات مرصودة.');
+        fixes.push('لا يلزم أي إجراء تصحيحي.');
       }
 
-      return { ht: round2(ht), rate: round2(rate), tva, ttc, level, reasons, actions };
+      return { ht: round2(ht), rate: round2(rate), tva, ttc, score, category, reasons, fixes };
     }
 
-    function analyzeAccount(acc) {
-      const debit = Math.max(0, Number(acc.debit) || 0);
-      const credit = Math.max(0, Number(acc.credit) || 0);
-      const balance = round2(debit - credit);
-      const absBal = Math.abs(balance);
-      let risk = 'low';
-      let riskAmount = 0;
-      let conclusion = 'استنتاج: رصيد متوافق مع القواعد المحاسبية.';
+    // 2. AI Financial Auditor (Cross-checking incomes, expenses, declarations, invoices)
+    function runFullFinancialAudit() {
+      const txs = state.transactions.filter((t) => !t.fiscalYear || t.fiscalYear === state.config.fiscalYear);
+      const invs = state.invoices;
+      const findings = [];
 
-      if (!acc.hasInvoice) {
-        risk = 'high';
-        riskAmount = absBal;
-        conclusion = 'استنتاج: غياب الفاتورة النظامية يعرّض الرصيد لرفض الخصم.';
-      } else if (!acc.deductible) {
-        risk = 'high';
-        riskAmount = absBal;
-        conclusion = 'استنتاج: حساب غير قابل للخصم أو يتطلب معالجة ضريبية خاصة.';
-      } else if (acc.cash && Math.max(debit, credit) > (Number(state.config.cashLimitDzd) || 100000)) {
-        risk = 'medium';
-        riskAmount = Math.max(debit, credit) - (Number(state.config.cashLimitDzd) || 100000);
-        conclusion = 'استنتاج: حركة نقدية تفوق الحد المرجعي؛ يُنصح بالتوثيق أو التحويل البنكي.';
-      }
-      return { debit, credit, balance, risk, riskAmount, conclusion };
-    }
+      let totalSalesHT = 0;
+      let totalPurchasesHT = 0;
+      let totalPersonalHT = 0;
+      let declaredSalesHT = 0;
+      let undeclaredCount = 0;
 
-    function getTxMetrics() {
-      const count = state.transactions.length;
-      if (!count) {
-        return { hasData: false, count: 0, totalHT: 0, totalTVA: 0, totalTTC: 0, atRiskTTC: 0, low: 0, medium: 0, high: 0, complianceRate: null };
-      }
-      let totalHT = 0, totalTVA = 0, totalTTC = 0, atRiskTTC = 0, low = 0, medium = 0, high = 0;
-      state.transactions.forEach((tx) => {
-        const r = detectTxRisk(tx);
-        totalHT = round2(totalHT + r.ht);
-        totalTVA = round2(totalTVA + r.tva);
-        totalTTC = round2(totalTTC + r.ttc);
-        if (r.level === 'low') low++;
-        else if (r.level === 'medium') { medium++; atRiskTTC = round2(atRiskTTC + r.ttc); }
-        else { high++; atRiskTTC = round2(atRiskTTC + r.ttc); }
+      txs.forEach((t) => {
+        const r = evaluateTransactionRisk(t);
+        if (t.type === 'sale') {
+          totalSalesHT = round2(totalSalesHT + r.ht);
+          if (t.declared !== false) declaredSalesHT = round2(declaredSalesHT + r.ht);
+        } else if (t.type === 'purchase') {
+          totalPurchasesHT = round2(totalPurchasesHT + r.ht);
+        } else if (t.type === 'personal') {
+          totalPersonalHT = round2(totalPersonalHT + r.ht);
+        }
+        if (t.declared === false) undeclaredCount++;
+        if (r.category === 'High' || r.category === 'Critical') {
+          findings.push({
+            severity: r.category,
+            title: `عملية عالية الخطورة: ${t.label} (${t.reference})`,
+            detail: r.reasons.join(' '),
+            action: r.fixes.join(' ')
+          });
+        }
       });
+
+      if (totalSalesHT > 0 && totalPurchasesHT > totalSalesHT * 1.4) {
+        findings.push({
+          severity: 'High',
+          title: 'تناقض بين المداخيل والمصاريف',
+          detail: `إجمالي المشتريات (${formatDZD(totalPurchasesHT)}) يتجاوز المداخيل (${formatDZD(totalSalesHT)}) بأكثر من 140%، ما قد يثير مراجعة ضريبية.`,
+          action: 'مراجعة فواتير الشراء والمخزون المتبقي في نهاية السنة.'
+        });
+      }
+
+      if (totalPersonalHT > 0) {
+        findings.push({
+          severity: 'High',
+          title: 'وجود أعباء غير قابلة للخصم',
+          detail: `تم تسجيل مصاريف شخصية بقيمة ${formatDZD(totalPersonalHT)}.`,
+          action: 'استبعادها من جدول النتائج الجبائية وعدم استرجاع TVA عليها.'
+        });
+      }
+
+      if (undeclaredCount > 0) {
+        findings.push({
+          severity: 'Critical',
+          title: `وجود ${undeclaredCount} معاملة غير مصرح بها`,
+          detail: `الفرق بين المداخيل المسجلة (${formatDZD(totalSalesHT)}) والمصرح بها (${formatDZD(declaredSalesHT)}) يعرض المؤسسة لزيادات التأخر.`,
+          action: 'تسوية التصريح الشهري G50 فوراً.'
+        });
+      }
+
+      // مقارنة الفواتير مع التصريحات
+      const duplicateInvoices = invs.filter((inv) => inv.isDuplicate);
+      if (duplicateInvoices.length > 0) {
+        findings.push({
+          severity: 'Critical',
+          title: `اكتشاف ${duplicateInvoices.length} فاتورة مكررة`,
+          detail: 'تم رصد أرقام فواتير مكررة في سجل الفواتير الذكية.',
+          action: 'حذف النسخة المكررة لمنع خصم TVA مرتين.'
+        });
+      }
+
+      const avgRiskScore = txs.length
+        ? Math.round(txs.reduce((acc, t) => acc + evaluateTransactionRisk(t).score, 0) / txs.length)
+        : 0;
+
       return {
-        hasData: true,
-        count,
-        totalHT,
-        totalTVA,
-        totalTTC,
-        atRiskTTC,
-        low,
-        medium,
-        high,
-        complianceRate: Math.round((low / count) * 100)
+        txCount: txs.length,
+        totalSalesHT,
+        totalPurchasesHT,
+        totalPersonalHT,
+        declaredSalesHT,
+        avgRiskScore,
+        findings
       };
     }
 
-    function calculateOnlyFromForm() {
-      const label = (document.getElementById('tx-label')?.value || '').trim() || 'معاملة';
-      const ht = Math.max(0, parseFloat(document.getElementById('tx-ht')?.value) || 0);
-      const vatRate = Math.max(0, parseFloat(document.getElementById('tx-rate')?.value) || 0);
-      const type = document.getElementById('tx-type')?.value || 'purchase';
-      const payment = document.getElementById('tx-payment')?.value || 'bank';
-      const hasInvoice = Boolean(document.getElementById('tx-has-invoice')?.checked);
-      const res = detectTxRisk({ label, ht, vatRate, type, payment, hasInvoice });
-      state.calcPreview = { label, ...res };
-      showBanner('info', `تم الحساب: TVA = ${formatDZD(res.tva)} ، المجموع TTC = ${formatDZD(res.ttc)}`);
-      renderPage();
+    // 3. Smart Invoice Analyzer (PDF / Image upload + extraction + duplicate check + declaration comparison)
+    function handleInvoiceFileUpload(e) {
+      if (!canEdit()) {
+        showToast('error', 'صلاحيتك الحالية (قراءة فقط) لا تسمح برفع الفواتير.');
+        return;
+      }
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const rawText = typeof reader.result === 'string' ? reader.result : '';
+        // استخراج ذكي من اسم الملف أو محتواه النصي (إذا كان PDF نصياً) أو تهيئة الحقول للمراجعة الدقيقة
+        const invMatch = (file.name + ' ' + rawText).match(/(?:FAC|INV|F)[-_]?\d{2,10}/i);
+        const dateMatch = (file.name + ' ' + rawText).match(/\d{4}-\d{2}-\d{2}/);
+        const numMatches = (rawText.match(/\b\d{3,9}(?:[.,]\d{2})?\b/g) || [])
+          .map((x) => parseFloat(x.replace(',', '.')))
+          .filter((n) => !isNaN(n) && n > 10 && n < 100000000);
+
+        const extractedInvNum = invMatch ? invMatch[0].toUpperCase() : `FAC-${Date.now().toString().slice(-5)}`;
+        const extractedDate = dateMatch ? dateMatch[0] : new Date().toISOString().slice(0, 10);
+        const extractedHT = numMatches.length > 0 ? round2(numMatches[0]) : 0;
+
+        document.getElementById('inv-number').value = extractedInvNum;
+        document.getElementById('inv-date').value = extractedDate;
+        if (extractedHT > 0) document.getElementById('inv-ht').value = extractedHT;
+        document.getElementById('inv-file-name').value = file.name;
+
+        showToast('info', `تم تحليل الملف (${file.name}). يرجى تأكيد المبلغ والبيانات المستخرجة قبل الحفظ.`);
+      };
+
+      if (file.type === 'application/pdf' || file.type.startsWith('text/')) {
+        reader.readAsText(file);
+      } else {
+        // للصور: قراءة البيانات الأساسية وتهيئة الفحص
+        document.getElementById('inv-file-name').value = file.name;
+        const invMatch = file.name.match(/(?:FAC|INV|F)[-_]?\d{2,10}/i);
+        document.getElementById('inv-number').value = invMatch ? invMatch[0].toUpperCase() : `IMG-${Date.now().toString().slice(-5)}`;
+        document.getElementById('inv-date').value = new Date().toISOString().slice(0, 10);
+        showToast('info', `تم تحميل صورة الفاتورة (${file.name}). أدخلي أو أكدي المبلغ (HT) لإكمال الفحص.`);
+      }
     }
 
-    function handleTxSubmit(e) {
+    function saveAnalyzedInvoice(e) {
       e.preventDefault();
-      const label = (document.getElementById('tx-label')?.value || '').trim();
-      const reference = (document.getElementById('tx-ref')?.value || '').trim();
-      const date = document.getElementById('tx-date')?.value || new Date().toISOString().slice(0, 10);
-      const type = document.getElementById('tx-type')?.value || 'purchase';
-      const payment = document.getElementById('tx-payment')?.value || 'bank';
-      const counterpartyTaxId = (document.getElementById('tx-tax-id')?.value || '').trim();
-      const ht = parseFloat(document.getElementById('tx-ht')?.value);
-      const vatRate = parseFloat(document.getElementById('tx-rate')?.value);
-      const hasInvoice = Boolean(document.getElementById('tx-has-invoice')?.checked);
+      if (!canEdit()) {
+        showToast('error', 'ليس لديك صلاحية إضافة فواتير.');
+        return;
+      }
+      const invNumber = (document.getElementById('inv-number')?.value || '').trim();
+      const date = document.getElementById('inv-date')?.value || new Date().toISOString().slice(0, 10);
+      const supplier = (document.getElementById('inv-supplier')?.value || '').trim();
+      const nif = (document.getElementById('inv-nif')?.value || '').trim();
+      const ht = parseFloat(document.getElementById('inv-ht')?.value);
+      const vatRate = parseFloat(document.getElementById('inv-vat')?.value) || 0;
+      const fileName = (document.getElementById('inv-file-name')?.value || 'إدخال يدوي').trim();
+      const declaredInG50 = Boolean(document.getElementById('inv-declared')?.checked);
 
-      if (!label || !reference || isNaN(ht) || ht < 0 || isNaN(vatRate) || vatRate < 0) {
-        showBanner('error', 'يرجى إدخال اسم المعاملة، المرجع، المبلغ (HT)، ومعدل TVA بشكل صحيح.');
+      if (!invNumber || !supplier || isNaN(ht) || ht <= 0) {
+        showToast('error', 'يرجى إدخال رقم الفاتورة، اسم المورد، ومبلغ HT أكبر من الصفر.');
         return;
       }
 
-      if (state.editingTxId) {
-        state.transactions = state.transactions.map((t) =>
-          t.id === state.editingTxId
-            ? { ...t, label, reference, date, type, payment, counterpartyTaxId, ht: round2(ht), vatRate: round2(vatRate), hasInvoice }
-            : t
-        );
-        logActivity(`تعديل معاملة (${reference}) — ${label}`);
-        state.editingTxId = null;
-        showBanner('success', 'تم تحديث المعاملة بنجاح.');
+      const tva = round2((ht * vatRate) / 100);
+      const ttc = round2(ht + tva);
+      const isDuplicate = state.invoices.some((i) => i.invNumber.toLowerCase() === invNumber.toLowerCase());
+
+      const invObj = {
+        id: Date.now(),
+        invNumber,
+        date,
+        supplier,
+        nif,
+        ht: round2(ht),
+        vatRate: round2(vatRate),
+        tva,
+        ttc,
+        fileName,
+        declaredInG50,
+        isDuplicate
+      };
+
+      state.invoices.unshift(invObj);
+      dbWrite(DB_KEYS.INV, state.invoices);
+      recordAuditLog('تحليل وحفظ فاتورة', `${invNumber} — ${supplier} (${formatDZD(ttc)})`);
+
+      if (isDuplicate) {
+        showToast('error', `تنبيه: الفاتورة ${invNumber} مكررة! تم تسجيلها مع إشارة تكرار.`);
       } else {
-        state.transactions.unshift({
-          id: Date.now(),
-          label,
-          reference,
-          date,
-          type,
-          payment,
-          counterpartyTaxId,
-          ht: round2(ht),
-          vatRate: round2(vatRate),
-          hasInvoice
-        });
-        logActivity(`إضافة معاملة (${reference}) — ${label}`);
-        showBanner('success', 'تم حفظ المعاملة وحساب الضرائب والمخاطر بنجاح.');
+        showToast('success', `تم فحص وحفظ الفاتورة ${invNumber} بنجاح (TVA: ${formatDZD(tva)}).`);
       }
-
-      saveJson(STORAGE_TX, state.transactions);
       renderPage();
     }
 
-    function editTx(id) {
-      const target = state.transactions.find((t) => t.id === id);
-      if (!target) return;
-      state.editingTxId = id;
-      state.page = 'calculator';
-      renderChrome();
-      renderPage();
-      setTimeout(() => {
-        if (document.getElementById('tx-label')) {
-          document.getElementById('tx-label').value = target.label;
-          document.getElementById('tx-ref').value = target.reference;
-          document.getElementById('tx-date').value = target.date;
-          document.getElementById('tx-type').value = target.type;
-          document.getElementById('tx-payment').value = target.payment;
-          document.getElementById('tx-tax-id').value = target.counterpartyTaxId || '';
-          document.getElementById('tx-ht').value = target.ht;
-          document.getElementById('tx-rate').value = target.vatRate;
-          document.getElementById('tx-has-invoice').checked = Boolean(target.hasInvoice);
-        }
-      }, 20);
-    }
-
-    function deleteTx(id) {
-      state.transactions = state.transactions.filter((t) => t.id !== id);
-      if (state.selectedTxId === id) state.selectedTxId = null;
-      saveJson(STORAGE_TX, state.transactions);
-      logActivity('حذف معاملة');
-      showBanner('success', 'تم حذف المعاملة.');
-      renderPage();
-    }
-
-    function saveSettings(e) {
-      e.preventDefault();
-      state.config.companyName = (document.getElementById('cfg-company')?.value || '').trim();
-      state.config.nif = (document.getElementById('cfg-nif')?.value || '').trim();
-      state.config.nis = (document.getElementById('cfg-nis')?.value || '').trim();
-      state.config.ifu = (document.getElementById('cfg-ifu')?.value || '').trim();
-      state.config.standardVat = Math.max(0, parseFloat(document.getElementById('cfg-std-vat')?.value) || 19);
-      state.config.reducedVat = Math.max(0, parseFloat(document.getElementById('cfg-red-vat')?.value) || 9);
-      state.config.cashLimitDzd = Math.max(0, parseFloat(document.getElementById('cfg-cash-limit')?.value) || 100000);
-      saveJson(STORAGE_CFG, state.config);
-      logActivity('حفظ معلومات NIF/NIS/IFU ومعدلات TVA');
-      showBanner('success', 'تم حفظ الإعدادات الجزائرية بنجاح.');
-      renderPage();
-    }
-
-    function downloadFile(name, content, mime) {
-      const blob = new Blob([content], { type: mime });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = name;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      logActivity(`تنزيل ملف: ${name}`);
-      showBanner('success', `تم تنزيل ${name}`);
-    }
-
-    function exportCSV() {
-      const headers = ['Code', 'Name', 'Group', 'Debit_DZD', 'Credit_DZD', 'Balance_DZD', 'Risk', 'Conclusion'];
-      const rows = [headers.join(',')];
-      state.accounts.forEach((acc) => {
-        const a = analyzeAccount(acc);
-        rows.push([
-          acc.code,
-          `"${acc.name.replace(/"/g, '""')}"`,
-          `"${acc.group.replace(/"/g, '""')}"`,
-          a.debit,
-          a.credit,
-          a.balance,
-          a.risk,
-          `"${a.conclusion.replace(/"/g, '""')}"`
-        ].join(','));
-      });
-      downloadFile('taxguard-18-accounts.csv', '\uFEFF' + rows.join('\n'), 'text/csv;charset=utf-8;');
-    }
-
-    function runAssistant(preset) {
-      const inp = document.getElementById('ai-q');
-      const q = (preset ?? inp?.value ?? '').trim();
-      state.aiQuestion = q;
-      const m = getTxMetrics();
-      const riskyAcc = state.accounts.filter((a) => analyzeAccount(a).risk !== 'low');
-      const riskyTx = state.transactions.filter((t) => detectTxRisk(t).level !== 'low');
-
-      const txSummary = m.hasData
-        ? `المعاملات المسجلة: ${m.count} | نسبة الامتثال: ${m.complianceRate}% | مبالغ معرضة للخطر: ${formatDZD(m.atRiskTTC)} (${riskyTx.length} تنبيه).`
-        : 'لا توجد معاملات مسجلة حالياً في السجل.';
-
-      const accSummary = riskyAcc.slice(0, 5).map((a) => `• [${a.code}] ${a.name}: ${analyzeAccount(a).conclusion}`).join('\n');
-      state.aiReply = `${txSummary}\n\nاستنتاجات أبرز الحسابات المعرضة للخطر:\n${accSummary}`;
-      if (q) logActivity(`سؤال المساعد الذكي: ${q}`);
-      renderPage();
-    }
-
-    function toggleMenu(e) {
-      if (e) e.stopPropagation();
-      state.menuOpen = !state.menuOpen;
-      renderMenuVisibility();
-    }
-
-    function closeMenu() {
-      if (!state.menuOpen) return;
-      state.menuOpen = false;
-      renderMenuVisibility();
-    }
-
-    function renderMenuVisibility() {
-      const menu = document.getElementById('more-menu');
-      if (state.menuOpen) {
-        menu.classList.remove('invisible', 'opacity-0', 'scale-95', 'pointer-events-none');
-        menu.classList.add('visible', 'opacity-100', 'scale-100', 'pointer-events-auto');
-      } else {
-        menu.classList.add('invisible', 'opacity-0', 'scale-95', 'pointer-events-none');
-        menu.classList.remove('visible', 'opacity-100', 'scale-100', 'pointer-events-auto');
-      }
-    }
-
-    document.addEventListener('click', (e) => {
-      const menu = document.getElementById('more-menu');
-      const btn = document.getElementById('menu-btn');
-      if (state.menuOpen && !menu.contains(e.target) && !btn.contains(e.target)) {
-        closeMenu();
-      }
-    });
-
+    // Navigation & Theme & Language
     function navigateTo(key) {
       state.page = key;
-      closeMenu();
-      hideBanner();
+      clearToast();
       renderChrome();
       renderPage();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -599,8 +655,15 @@
     function setLanguage(lang) {
       state.lang = lang;
       document.documentElement.lang = lang;
-      document.documentElement.dir = dict[lang].dir;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
       renderChrome();
+      renderPage();
+    }
+
+    function setFiscalYear(yr) {
+      state.config.fiscalYear = yr;
+      dbWrite(DB_KEYS.CFG, state.config);
+      recordAuditLog('تغيير السنة الضريبية', `السنة المختارة: ${yr}`);
       renderPage();
     }
 
@@ -610,242 +673,505 @@
       renderPage();
     }
 
+    function openAuthModal() {
+      document.getElementById('auth-modal').classList.remove('hidden');
+    }
+
+    function closeAuthModal() {
+      document.getElementById('auth-modal').classList.add('hidden');
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const user = (document.getElementById('auth-user')?.value || '').trim();
+      const role = document.getElementById('auth-role')?.value || 'admin';
+      if (!user) return;
+      state.auth = { user, role, loggedIn: true };
+      dbWrite(DB_KEYS.AUTH, state.auth);
+      recordAuditLog('تسجيل دخول مستخدم', `${user} (${role})`);
+      closeAuthModal();
+      renderChrome();
+      renderPage();
+      showToast('success', `مرحباً ${user} — تم تفعيل صلاحية (${role}).`);
+    }
+
     function renderChrome() {
-      const L = dict[state.lang].labels;
-      document.getElementById('header-page-title').textContent = L[state.page] || state.page;
+      const L = navLabels[state.lang] || navLabels.ar;
+      document.getElementById('header-page-title').textContent = `${L[state.page] || state.page} • ${state.config.fiscalYear}`;
+      document.getElementById('role-badge').textContent = state.auth.role.toUpperCase();
+      document.getElementById('fiscal-year-switcher').value = state.config.fiscalYear;
 
-      document.getElementById('menu-items-container').innerHTML = menuExtraKeys.map((key) => {
-        const active = state.page === key;
-        return `
-          <button onclick="navigateTo('${key}')" class="w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-start text-sm font-semibold transition ${
-            active ? 'bg-indigo-600 text-white' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
-          }">
-            <span class="flex items-center gap-2.5">${icons[key]}<span>${L[key]}</span></span>
-            <span class="text-xs opacity-60">›</span>
-          </button>
-        `;
-      }).join('');
-
-      document.getElementById('bottom-nav-10').innerHTML = bottom10Keys.map((key) => {
+      document.getElementById('bottom-nav').innerHTML = navKeys.map((key) => {
         const active = state.page === key;
         return `
           <button onclick="navigateTo('${key}')" class="min-w-[66px] flex-1 flex flex-col items-center justify-center gap-1 rounded-xl px-1.5 py-1.5 text-[10px] font-bold transition ${
             active ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
           }">
-            ${icons[key]}
+            ${navIcons[key]}
             <span class="truncate max-w-[64px]">${L[key]}</span>
           </button>
         `;
       }).join('');
     }
 
-    function renderAccountsTable() {
-      const badge = {
-        low: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300',
-        medium: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300',
-        high: 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300'
-      };
-      return `
-        <div class="overflow-x-auto">
-          <table class="w-full text-start text-xs sm:text-sm">
-            <thead>
-              <tr class="border-b border-slate-200 dark:border-slate-800 text-xs text-slate-500">
-                <th class="pb-3 px-2 text-start">الرمز</th>
-                <th class="pb-3 px-2 text-start">الحساب</th>
-                <th class="pb-3 px-2 text-start">مدين</th>
-                <th class="pb-3 px-2 text-start">دائن</th>
-                <th class="pb-3 px-2 text-start">الرصيد</th>
-                <th class="pb-3 px-2 text-start">الخطر</th>
-                <th class="pb-3 px-2 text-start">الاستنتاج والتحليل</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-              ${state.accounts.map((acc) => {
-                const a = analyzeAccount(acc);
-                return `
-                  <tr>
-                    <td class="py-2.5 px-2 font-mono font-bold">${acc.code}</td>
-                    <td class="py-2.5 px-2 font-bold">${acc.name}</td>
-                    <td class="py-2.5 px-2 font-mono">${formatDZD(a.debit)}</td>
-                    <td class="py-2.5 px-2 font-mono">${formatDZD(a.credit)}</td>
-                    <td class="py-2.5 px-2 font-mono font-bold">${formatDZD(a.balance)}</td>
-                    <td class="py-2.5 px-2"><span class="rounded-full px-2 py-0.5 text-xs font-bold ${badge[a.risk]}">${a.risk}</span></td>
-                    <td class="py-2.5 px-2 text-xs max-w-xs">${a.conclusion}</td>
-                  </tr>
-                `;
-              }).join('')}
-            </tbody>
-          </table>
-        </div>
-      `;
+    // Export CSV (Excel compatible) & JSON Backup
+    function downloadTextFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      recordAuditLog('تصدير ملف', filename);
     }
 
+    function exportExcelCSV() {
+      if (state.transactions.length === 0 && state.invoices.length === 0) {
+        showToast('error', 'لا توجد معاملات أو فواتير حقيقية مسجلة للتصدير.');
+        return;
+      }
+      const headers = ['Reference', 'Date', 'FiscalYear', 'Label', 'Type', 'Payment', 'NIF', 'Declared', 'HT_DZD', 'TVA_Rate', 'TVA_DZD', 'TTC_DZD', 'RiskScore', 'RiskLevel'];
+      const rows = [headers.join(',')];
+      state.transactions.forEach((t) => {
+        const r = evaluateTransactionRisk(t);
+        rows.push([
+          `"${t.reference}"`, t.date, t.fiscalYear || state.config.fiscalYear, `"${t.label.replace(/"/g, '""')}"`,
+          t.type, t.payment, `"${t.nif || ''}"`, t.declared !== false ? 'YES' : 'NO',
+          r.ht, r.rate, r.tva, r.ttc, r.score, r.category
+        ].join(','));
+      });
+      downloadTextFile(`TaxGuard_DZ_${state.config.fiscalYear}.csv`, '\uFEFF' + rows.join('\n'), 'text/csv;charset=utf-8;');
+      showToast('success', 'تم تصدير ملف Excel (CSV) بنجاح.');
+    }
+
+    function exportFullBackup() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        config: state.config,
+        transactions: state.transactions,
+        invoices: state.invoices,
+        accounts: state.accounts,
+        auditLogs: state.auditLogs
+      };
+      downloadTextFile(`TaxGuard_Backup_${state.config.fiscalYear}.json`, JSON.stringify(payload, null, 2), 'application/json');
+      showToast('success', 'تم تنزيل النسخة الاحتياطية الكاملة بنجاح.');
+    }
+
+    function importFullBackup(e) {
+      if (!canAdmin()) {
+        showToast('error', 'استعادة النسخة الاحتياطية متاحة للمدير (Admin) فقط.');
+        return;
+      }
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(String(reader.result));
+          if (data.config) { state.config = { ...defaultConfig, ...data.config }; dbWrite(DB_KEYS.CFG, state.config); }
+          if (Array.isArray(data.transactions)) { state.transactions = data.transactions; dbWrite(DB_KEYS.TX, state.transactions); }
+          if (Array.isArray(data.invoices)) { state.invoices = data.invoices; dbWrite(DB_KEYS.INV, state.invoices); }
+          if (Array.isArray(data.accounts)) { state.accounts = data.accounts; dbWrite(DB_KEYS.ACC, state.accounts); }
+          recordAuditLog('استعادة نسخة احتياطية', file.name);
+          renderChrome();
+          renderPage();
+          showToast('success', 'تمت استعادة البيانات من النسخة الاحتياطية بنجاح.');
+        } catch (_) {
+          showToast('error', 'ملف النسخة الاحتياطية غير صالح.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // Form Handlers
+    function runTaxCalcPage(e) {
+      e.preventDefault();
+      const revenueHT = parseFloat(document.getElementById('c-rev')?.value) || 0;
+      const deductibleExpenseHT = parseFloat(document.getElementById('c-ded')?.value) || 0;
+      const nonDeductibleExpenseHT = parseFloat(document.getElementById('c-nonded')?.value) || 0;
+      const vatRate = parseFloat(document.getElementById('c-vat')?.value) || 0;
+      const regime = document.getElementById('c-regime')?.value || 'reel';
+      const ibsRate = parseFloat(document.getElementById('c-ibs')?.value) || 26;
+      const ifuRate = parseFloat(document.getElementById('c-ifu')?.value) || 5;
+      const irgAnnualBracketTax = parseFloat(document.getElementById('c-irg-manual')?.value) || 0;
+      const paidTax = parseFloat(document.getElementById('c-paid')?.value) || 0;
+      const monthsLate = parseInt(document.getElementById('c-late')?.value || '0', 10);
+
+      state.calcOutput = calculateAlgerianTaxes({
+        revenueHT, deductibleExpenseHT, nonDeductibleExpenseHT, vatRate, regime, ibsRate, ifuRate, irgAnnualBracketTax, paidTax, monthsLate
+      });
+      recordAuditLog('حساب ضريبي متقدم', `السنة ${state.config.fiscalYear} — المستحق: ${formatDZD(state.calcOutput.totalRemainingWithPenalty)}`);
+      renderPage();
+    }
+
+    function saveTransactionEntry(e) {
+      e.preventDefault();
+      if (!canEdit()) {
+        showToast('error', 'صلاحيتك الحالية (قراءة فقط) لا تسمح بإضافة أو تعديل المعاملات.');
+        return;
+      }
+      const label = (document.getElementById('t-label')?.value || '').trim();
+      const reference = (document.getElementById('t-ref')?.value || '').trim();
+      const date = document.getElementById('t-date')?.value || new Date().toISOString().slice(0, 10);
+      const type = document.getElementById('t-type')?.value || 'purchase';
+      const payment = document.getElementById('t-pay')?.value || 'bank';
+      const nif = (document.getElementById('t-nif')?.value || '').trim();
+      const ht = parseFloat(document.getElementById('t-ht')?.value);
+      const vatRate = parseFloat(document.getElementById('t-vat')?.value);
+      const hasInvoice = Boolean(document.getElementById('t-inv')?.checked);
+      const declared = Boolean(document.getElementById('t-dec')?.checked);
+
+      if (!label || !reference || isNaN(ht) || ht <= 0 || isNaN(vatRate) || vatRate < 0) {
+        showToast('error', 'يرجى التحقق من المدخلات: الاسم، المرجع، ومبلغ HT أكبر من الصفر.');
+        return;
+      }
+
+      if (state.editingTxId) {
+        state.transactions = state.transactions.map((t) =>
+          t.id === state.editingTxId
+            ? { ...t, label, reference, date, fiscalYear: state.config.fiscalYear, type, payment, nif, ht: round2(ht), vatRate: round2(vatRate), hasInvoice, declared }
+            : t
+        );
+        recordAuditLog('تعديل معاملة', `${reference} — ${label}`);
+        state.editingTxId = null;
+        showToast('success', 'تم تحديث المعاملة وإعادة حساب المخاطر.');
+      } else {
+        state.transactions.unshift({
+          id: Date.now(),
+          label, reference, date, fiscalYear: state.config.fiscalYear, type, payment, nif,
+          ht: round2(ht), vatRate: round2(vatRate), hasInvoice, declared
+        });
+        recordAuditLog('إضافة معاملة', `${reference} — ${label} (${formatDZD(ht)})`);
+        showToast('success', 'تم حفظ المعاملة في قاعدة البيانات المحلية.');
+      }
+
+      dbWrite(DB_KEYS.TX, state.transactions);
+      renderPage();
+    }
+
+    function removeTransaction(id) {
+      if (!canEdit()) {
+        showToast('error', 'صلاحيتك لا تسمح بالحذف.');
+        return;
+      }
+      const target = state.transactions.find((t) => t.id === id);
+      state.transactions = state.transactions.filter((t) => t.id !== id);
+      dbWrite(DB_KEYS.TX, state.transactions);
+      if (target) recordAuditLog('حذف معاملة', `${target.reference} — ${target.label}`);
+      showToast('info', 'تم حذف المعاملة.');
+      renderPage();
+    }
+
+    function updateAccountRow(code, field, value) {
+      if (!canEdit()) return;
+      state.accounts = state.accounts.map((acc) => {
+        if (acc.code !== code) return acc;
+        if (field === 'debit' || field === 'credit') return { ...acc, [field]: Math.max(0, parseFloat(value) || 0) };
+        if (field === 'declared') return { ...acc, declared: Boolean(value) };
+        return acc;
+      });
+      dbWrite(DB_KEYS.ACC, state.accounts);
+      recordAuditLog('تحديث حساب محاسبي', `الحساب [${code}]`);
+      renderPage();
+    }
+
+    function saveLegalConfig(e) {
+      e.preventDefault();
+      if (!canAdmin()) {
+        showToast('error', 'تعديل القواعد والمرجع القانوني متاح للمدير (Admin) فقط.');
+        return;
+      }
+      state.config.companyName = (document.getElementById('l-comp')?.value || '').trim();
+      state.config.nif = (document.getElementById('l-nif')?.value || '').trim();
+      state.config.nis = (document.getElementById('l-nis')?.value || '').trim();
+      state.config.ifu = (document.getElementById('l-ifu')?.value || '').trim();
+      state.config.taxRegime = document.getElementById('l-regime')?.value || 'reel';
+      state.config.tvaStandard = parseFloat(document.getElementById('l-tva-std')?.value) || 19;
+      state.config.tvaReduced = parseFloat(document.getElementById('l-tva-red')?.value) || 9;
+      state.config.ibsRate = parseFloat(document.getElementById('l-ibs')?.value) || 26;
+      state.config.ifuRate = parseFloat(document.getElementById('l-ifu-rate')?.value) || 5;
+      state.config.cashCeilingDzd = parseFloat(document.getElementById('l-cash')?.value) || 100000;
+      state.config.legalRef = (document.getElementById('l-ref')?.value || '').trim();
+      state.config.lastLegalUpdate = document.getElementById('l-updated')?.value || new Date().toISOString().slice(0, 10);
+
+      dbWrite(DB_KEYS.CFG, state.config);
+      recordAuditLog('تحديث المرجع القانوني والإعدادات', `السنة ${state.config.fiscalYear}`);
+      showToast('success', 'تم حفظ القواعد القانونية الجزائرية ومعدلات الضرائب بنجاح.');
+      renderPage();
+    }
+
+    // Page Renderer
     function renderPage() {
       const container = document.getElementById('page-container');
-      const m = getTxMetrics();
+      const audit = runFullFinancialAudit();
+      const yearTxs = state.transactions.filter((t) => !t.fiscalYear || t.fiscalYear === state.config.fiscalYear);
 
+      // حساب المؤشرات الحقيقية للوحة القيادة
+      let totalIncomes = 0;
+      let totalExpenses = 0;
+      let tvaColl = 0;
+      let tvaDed = 0;
+      yearTxs.forEach((t) => {
+        const r = evaluateTransactionRisk(t);
+        if (t.type === 'sale') {
+          totalIncomes = round2(totalIncomes + r.ht);
+          tvaColl = round2(tvaColl + r.tva);
+        } else {
+          totalExpenses = round2(totalExpenses + r.ht);
+          if (t.type === 'purchase' && t.hasInvoice) tvaDed = round2(tvaDed + r.tva);
+        }
+      });
+      const netTaxDue = round2(Math.max(0, tvaColl - tvaDed));
+
+      // 6. Financial Intelligence Dashboard
       if (state.page === 'dashboard') {
+        const monthlyTotals = Array(12).fill(0);
+        yearTxs.forEach((t) => {
+          const mIdx = parseInt((t.date || '2026-01-01').split('-')[1], 10) - 1;
+          if (mIdx >= 0 && mIdx < 12) monthlyTotals[mIdx] = round2(monthlyTotals[mIdx] + Number(t.ht || 0));
+        });
+        const maxMonth = Math.max(...monthlyTotals, 1);
+
         container.innerHTML = `
           <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm">
-              <p class="text-xs font-bold text-slate-500">نسبة الامتثال (معاملات حقيقية)</p>
-              <p class="mt-1.5 text-2xl font-extrabold text-indigo-600 dark:text-indigo-400">${m.hasData ? m.complianceRate + '%' : '—'}</p>
-              <p class="mt-1 text-xs text-slate-500">${m.hasData ? m.low + ' متوافقة من ' + m.count : 'لا توجد معاملات بعد'}</p>
+              <p class="text-xs font-bold text-slate-500">إجمالي المداخيل (${state.config.fiscalYear})</p>
+              <p class="mt-1.5 font-mono text-lg font-extrabold text-emerald-600 dark:text-emerald-400">${formatDZD(totalIncomes)}</p>
+              <p class="mt-1 text-[11px] text-slate-400">${yearTxs.length ? 'مبني على المبيعات المسجلة' : 'لا توجد مداخيل مسجلة بعد'}</p>
             </div>
             <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm">
-              <p class="text-xs font-bold text-slate-500">إجمالي المبالغ (HT)</p>
-              <p class="mt-1.5 font-mono text-lg font-extrabold">${formatDZD(m.totalHT)}</p>
-              <p class="mt-1 text-xs text-slate-500">${m.count} معاملة</p>
+              <p class="text-xs font-bold text-slate-500">إجمالي المصاريف (${state.config.fiscalYear})</p>
+              <p class="mt-1.5 font-mono text-lg font-extrabold text-amber-600 dark:text-amber-400">${formatDZD(totalExpenses)}</p>
+              <p class="mt-1 text-[11px] text-slate-400">مشتريات وأعباء مسجلة</p>
             </div>
             <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm">
-              <p class="text-xs font-bold text-slate-500">إجمالي TVA</p>
-              <p class="mt-1.5 font-mono text-lg font-extrabold text-cyan-600 dark:text-cyan-400">${formatDZD(m.totalTVA)}</p>
-              <p class="mt-1 text-xs text-slate-500">TTC: ${formatDZD(m.totalTTC)}</p>
+              <p class="text-xs font-bold text-slate-500">صافي TVA المستحقة</p>
+              <p class="mt-1.5 font-mono text-lg font-extrabold text-indigo-600 dark:text-indigo-400">${formatDZD(netTaxDue)}</p>
+              <p class="mt-1 text-[11px] text-slate-400">محصلة: ${formatDZD(tvaColl)} | قابلة للخصم: ${formatDZD(tvaDed)}</p>
             </div>
             <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm">
-              <p class="text-xs font-bold text-slate-500">مبالغ تحت التنبيه / الخطر</p>
-              <p class="mt-1.5 font-mono text-lg font-extrabold text-rose-600 dark:text-rose-400">${formatDZD(m.atRiskTTC)}</p>
-              <p class="mt-1 text-xs text-slate-500">High: ${m.high} | Medium: ${m.medium}</p>
+              <p class="text-xs font-bold text-slate-500">مؤشر المخاطر الضريبية</p>
+              <p class="mt-1.5 font-mono text-2xl font-extrabold ${audit.avgRiskScore >= 50 ? 'text-rose-600' : 'text-cyan-600'}">
+                ${yearTxs.length ? audit.avgRiskScore + ' / 100' : '—'}
+              </p>
+              <p class="mt-1 text-[11px] text-slate-400">${yearTxs.length ? audit.findings.length + ' ملاحظة تدقيق' : 'أضيفي معاملات لحساب المؤشر'}</p>
             </div>
           </section>
 
           <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-3">
-            <h2 class="text-base font-extrabold">جدول الحسابات (${state.accounts.length} حساباً) والاستنتاجات</h2>
-            ${renderAccountsTable()}
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-extrabold">التوزيع الشهري للمعاملات (${state.config.fiscalYear})</h2>
+              <span class="text-xs text-slate-500">المعروض: بيانات حقيقية فقط</span>
+            </div>
+            ${yearTxs.length === 0 ? `
+              <div class="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 p-6 text-center text-xs text-slate-500">
+                لا توجد معاملات مسجلة في سنة ${state.config.fiscalYear}. انتقلي إلى تبويب "المعاملات" أو "حاسبة الضرائب" لإدخال أول عملية.
+              </div>
+            ` : `
+              <div class="grid grid-cols-12 gap-1.5 items-end h-36 pt-4">
+                ${monthlyTotals.map((val, i) => {
+                  const h = Math.max(4, Math.round((val / maxMonth) * 100));
+                  return `
+                    <div class="flex flex-col items-center gap-1">
+                      <div class="w-full rounded-t-md bg-indigo-600/85 hover:bg-indigo-500 transition-all" style="height:${h}%" title="شهر ${i + 1}: ${formatDZD(val)}"></div>
+                      <span class="text-[10px] font-mono text-slate-500">${i + 1}</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </section>
+
+          <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-extrabold">ملخص التدقيق الذكي الفوري</h2>
+              <button onclick="navigateTo('auditor')" class="text-xs font-extrabold text-indigo-600 hover:underline">عرض التقرير الكامل ←</button>
+            </div>
+            ${audit.findings.length === 0 ? `
+              <p class="text-xs text-slate-500">لا توجد تناقضات أو أخطاء مكتشفة حالياً.</p>
+            ` : `
+              <div class="space-y-2">
+                ${audit.findings.slice(0, 3).map((f) => `
+                  <div class="rounded-xl border border-slate-200 dark:border-slate-800 p-3 text-xs">
+                    <span class="font-extrabold text-rose-600">[${f.severity}] ${f.title}:</span> ${f.detail}
+                  </div>
+                `).join('')}
+              </div>
+            `}
           </section>
         `;
         return;
       }
 
+      // 1. Advanced Tax Calculator
       if (state.page === 'calculator') {
-        const prev = state.calcPreview ? `
-          <div class="mt-4 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50/60 dark:bg-indigo-950/30 p-4 text-xs sm:text-sm space-y-1">
-            <p class="font-extrabold">نتيجة الحساب الفوري (${state.calcPreview.label}):</p>
-            <p class="font-mono">HT: ${formatDZD(state.calcPreview.ht)} | TVA (${state.calcPreview.rate}%): ${formatDZD(state.calcPreview.tva)} | TTC: ${formatDZD(state.calcPreview.ttc)}</p>
-            <p class="font-bold">مستوى الخطورة: ${state.calcPreview.level.toUpperCase()} — ${state.calcPreview.reasons.join(' ')}</p>
-          </div>
-        ` : '';
-
+        const o = state.calcOutput;
         container.innerHTML = `
           <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-4">
-            <h2 class="text-lg font-extrabold">${state.editingTxId ? 'تعديل معاملة' : 'حاسبة TVA وإضافة معاملة'}</h2>
-            <form onsubmit="handleTxSubmit(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+              <h2 class="text-lg font-extrabold">حاسبة الضرائب الجزائرية المتقدمة (TVA / IBS / IRG / الغرامات)</h2>
+              <p class="text-xs text-slate-500">السنة الضريبية: <strong>${state.config.fiscalYear}</strong> | المرجع: ${state.config.legalRef} (آخر تحديث: ${state.config.lastLegalUpdate})</p>
+            </div>
+
+            <form onsubmit="runTaxCalcPage(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               <div>
-                <label class="block text-xs font-bold mb-1">اسم المعاملة</label>
-                <input id="tx-label" type="text" required placeholder="مثال: شراء معدات" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold mb-1">رقم الفاتورة / المرجع</label>
-                <input id="tx-ref" type="text" required placeholder="FAC-2026-01" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold mb-1">التاريخ</label>
-                <input id="tx-date" type="date" value="${new Date().toISOString().slice(0, 10)}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold mb-1">النوع</label>
-                <select id="tx-type" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm">
-                  <option value="purchase">مشتريات تشغيلية قابلة للخصم</option>
-                  <option value="sale">مبيعات / خدمات خاضعة</option>
-                  <option value="personal">مصروف شخصي / غير مبرر</option>
-                  <option value="exempt">عملية معفاة (0%)</option>
+                <label class="block text-xs font-bold mb-1">النظام الضريبي</label>
+                <select id="c-regime" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm">
+                  <option value="reel" ${state.config.taxRegime === 'reel' ? 'selected' : ''}>النظام الحقيقي (IBS + TVA)</option>
+                  <option value="irg" ${state.config.taxRegime === 'irg' ? 'selected' : ''}>النظام الحقيقي / المهن الحرة (IRG + TVA)</option>
+                  <option value="ifu" ${state.config.taxRegime === 'ifu' ? 'selected' : ''}>الضريبة الجزافية الوحيدة (IFU)</option>
                 </select>
               </div>
               <div>
-                <label class="block text-xs font-bold mb-1">طريقة الدفع</label>
-                <select id="tx-payment" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm">
-                  <option value="bank">تحويل بنكي / شيك</option>
-                  <option value="cash">دفع نقدي</option>
+                <label class="block text-xs font-bold mb-1">إجمالي المداخيل / رقم الأعمال HT (DZD)</label>
+                <input id="c-rev" type="number" step="0.01" min="0" required placeholder="1500000" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">المصاريف القابلة للخصم HT (DZD)</label>
+                <input id="c-ded" type="number" step="0.01" min="0" value="0" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">مصاريف غير قابلة للخصم (تُعاد للوعاء)</label>
+                <input id="c-nonded" type="number" step="0.01" min="0" value="0" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">نسبة TVA المطبقة (%)</label>
+                <input id="c-vat" type="number" step="0.01" min="0" value="${state.config.tvaStandard}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">نسبة IBS (%) للنظام الحقيقي</label>
+                <select id="c-ibs" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm">
+                  <option value="19" ${state.config.ibsRate == 19 ? 'selected' : ''}>19% (أنشطة إنتاج السلع)</option>
+                  <option value="23" ${state.config.ibsRate == 23 ? 'selected' : ''}>23% (البناء والأشغال والسياحة)</option>
+                  <option value="26" ${state.config.ibsRate == 26 ? 'selected' : ''}>26% (باقي الأنشطة والتجارة والخدمات)</option>
                 </select>
               </div>
               <div>
-                <label class="block text-xs font-bold mb-1">NIF / IFU المتعامل</label>
-                <input id="tx-tax-id" type="text" placeholder="000016000000000" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm" />
+                <label class="block text-xs font-bold mb-1">نسبة IFU (%) للنظام الجزافي</label>
+                <select id="c-ifu" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm">
+                  <option value="5" ${state.config.ifuRate == 5 ? 'selected' : ''}>5% (الإنتاج وبيع السلع)</option>
+                  <option value="12" ${state.config.ifuRate == 12 ? 'selected' : ''}>12% (باقي الأنشطة والخدمات)</option>
+                </select>
               </div>
               <div>
-                <label class="block text-xs font-bold mb-1">المبلغ قبل الضريبة (HT - DZD)</label>
-                <input id="tx-ht" type="number" step="0.01" min="0" required placeholder="10000" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm" />
+                <label class="block text-xs font-bold mb-1">الضرائب المدفوعة مسبقاً / التسبيقات (DZD)</label>
+                <input id="c-paid" type="number" step="0.01" min="0" value="0" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
               </div>
               <div>
-                <label class="block text-xs font-bold mb-1">نسبة TVA (%)</label>
-                <input id="tx-rate" type="number" step="0.01" min="0" required value="${state.config.standardVat}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm" />
+                <label class="block text-xs font-bold mb-1">عدد أشهر التأخر في التصريح/الدفع</label>
+                <input id="c-late" type="number" step="1" min="0" value="0" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
               </div>
-              <div class="flex items-end pb-2">
-                <label class="flex items-center gap-2 text-xs font-bold cursor-pointer">
-                  <input id="tx-has-invoice" type="checkbox" checked class="h-4 w-4 rounded text-indigo-600" />
-                  <span>فاتورة رسمية متوفرة</span>
-                </label>
-              </div>
-              <div class="sm:col-span-2 lg:col-span-3 flex flex-wrap gap-2">
-                <button type="button" onclick="calculateOnlyFromForm()" class="rounded-xl border border-indigo-600 bg-indigo-50 dark:bg-indigo-950/40 px-4 py-2.5 text-sm font-extrabold text-indigo-600">حساب فوري</button>
-                <button type="submit" class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-extrabold text-white hover:bg-indigo-700">${state.editingTxId ? 'حفظ التعديل' : 'حفظ المعاملة'}</button>
+              <input id="c-irg-manual" type="hidden" value="0" />
+              <div class="sm:col-span-2 lg:col-span-3">
+                <button type="submit" class="rounded-xl bg-indigo-600 px-6 py-2.5 text-sm font-extrabold text-white hover:bg-indigo-700">حساب الضرائب والغرامات بدقة</button>
               </div>
             </form>
-            ${prev}
+
+            ${o ? `
+              <div class="mt-4 rounded-2xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50/50 dark:bg-indigo-950/30 p-5 space-y-3">
+                <h3 class="text-base font-extrabold">نتائج الحساب الضريبي (السنة ${state.config.fiscalYear})</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                  <div class="rounded-xl bg-white dark:bg-slate-900 p-3"><strong>النتيجة الجبائية الخاضعة:</strong><p class="font-mono text-sm font-extrabold mt-1">${formatDZD(o.fiscalProfit)}</p></div>
+                  <div class="rounded-xl bg-white dark:bg-slate-900 p-3"><strong>صافي TVA المستحقة:</strong><p class="font-mono text-sm font-extrabold text-indigo-600 mt-1">${formatDZD(o.netTvaDue)}</p></div>
+                  <div class="rounded-xl bg-white dark:bg-slate-900 p-3"><strong>${o.directTaxLabel}:</strong><p class="font-mono text-sm font-extrabold text-cyan-600 mt-1">${formatDZD(o.directTaxDue)}</p></div>
+                  <div class="rounded-xl bg-white dark:bg-slate-900 p-3"><strong>غرامات التأخر (${o.lateM} شهر):</strong><p class="font-mono text-sm font-extrabold text-rose-600 mt-1">${formatDZD(o.penaltyAmount)}</p></div>
+                </div>
+                <div class="rounded-xl bg-slate-900 text-white p-3.5 flex flex-wrap items-center justify-between gap-2 text-sm">
+                  <span>إجمالي الضرائب والرسوم المتبقية للدفع (شاملة الغرامات):</span>
+                  <span class="font-mono text-lg font-extrabold text-cyan-300">${formatDZD(o.totalRemainingWithPenalty)}</span>
+                </div>
+              </div>
+            ` : ''}
           </section>
         `;
         return;
       }
 
+      // Transactions Page
       if (state.page === 'transactions') {
-        const filtered = state.transactions.filter((t) => {
-          const r = detectTxRisk(t);
-          const q = state.searchQuery.trim().toLowerCase();
-          if (q && !`${t.label} ${t.reference}`.toLowerCase().includes(q)) return false;
-          if (state.statusFilter !== 'ALL' && r.level !== state.statusFilter) return false;
-          if (state.dateFrom && t.date < state.dateFrom) return false;
-          if (state.dateTo && t.date > state.dateTo) return false;
+        const filtered = yearTxs.filter((t) => {
+          const r = evaluateTransactionRisk(t);
+          if (state.searchQuery && !`${t.label} ${t.reference} ${t.nif || ''}`.toLowerCase().includes(state.searchQuery.toLowerCase())) return false;
+          if (state.riskFilter !== 'ALL' && r.category !== state.riskFilter) return false;
           return true;
         });
 
         container.innerHTML = `
           <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-4">
-            <div class="flex items-center justify-between">
-              <h2 class="text-lg font-extrabold">المعاملات المسجلة (${filtered.length})</h2>
-              <button onclick="navigateTo('calculator')" class="rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-extrabold text-white">+ إضافة معاملة</button>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              <input type="text" value="${state.searchQuery}" oninput="state.searchQuery = this.value; renderPage();" placeholder="بحث..." class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs" />
-              <select onchange="state.statusFilter = this.value; renderPage();" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-bold">
-                <option value="ALL">كل الحالات</option>
-                <option value="low">Low</option>
-                <option value="medium">Medium</option>
-                <option value="high">High</option>
+            <h2 class="text-lg font-extrabold">إضافة وإدارة المعاملات المالية والضريبية (${state.config.fiscalYear})</h2>
+            <form onsubmit="saveTransactionEntry(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <input id="t-label" type="text" required placeholder="وصف المعاملة" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+              <input id="t-ref" type="text" required placeholder="المرجع (FAC-01)" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+              <input id="t-date" type="date" value="${state.config.fiscalYear}-06-15" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+              <select id="t-type" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm">
+                <option value="sale">مداخيل / مبيعات خاضعة</option>
+                <option value="purchase">مشتريات تشغيلية قابلة للخصم</option>
+                <option value="personal">مصروف شخصي / غير مبرر</option>
+                <option value="exempt">عملية معفاة / تصدير</option>
               </select>
-              <input type="date" value="${state.dateFrom}" onchange="state.dateFrom = this.value; renderPage();" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs" />
-              <input type="date" value="${state.dateTo}" onchange="state.dateTo = this.value; renderPage();" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs" />
+              <select id="t-pay" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm">
+                <option value="bank">تحويل بنكي / شيك</option>
+                <option value="cash">دفع نقدي</option>
+              </select>
+              <input id="t-nif" type="text" placeholder="NIF المتعامل (15-20 رقم)" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+              <input id="t-ht" type="number" step="0.01" min="0.01" required placeholder="المبلغ HT (DZD)" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+              <input id="t-vat" type="number" step="0.01" min="0" value="${state.config.tvaStandard}" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+              <div class="sm:col-span-2 flex flex-wrap items-center gap-4 text-xs font-bold">
+                <label class="flex items-center gap-1.5"><input id="t-inv" type="checkbox" checked class="h-4 w-4" /> فاتورة رسمية متوفرة</label>
+                <label class="flex items-center gap-1.5"><input id="t-dec" type="checkbox" checked class="h-4 w-4" /> مصرح بها في G50</label>
+              </div>
+              <div class="sm:col-span-2 flex justify-end">
+                <button type="submit" class="rounded-xl bg-indigo-600 px-5 py-2 text-sm font-extrabold text-white hover:bg-indigo-700">حفظ المعاملة</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-base font-extrabold">سجل المعاملات (${filtered.length})</h3>
+              <div class="flex gap-2">
+                <input type="text" value="${state.searchQuery}" oninput="state.searchQuery=this.value; renderPage();" placeholder="بحث..." class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-xs" />
+                <select onchange="state.riskFilter=this.value; renderPage();" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-xs font-bold">
+                  <option value="ALL">كل المخاطر</option>
+                  <option value="Low">Low</option>
+                  <option value="Medium">Medium</option>
+                  <option value="High">High</option>
+                  <option value="Critical">Critical</option>
+                </select>
+              </div>
             </div>
+
             ${filtered.length === 0 ? `
-              <p class="py-6 text-center text-xs text-slate-500">لا توجد معاملات حالياً. اضغطي على "الحاسبة" لإضافة معاملة وحسابها.</p>
+              <p class="py-6 text-center text-xs text-slate-500">لا توجد معاملات مسجلة حالياً.</p>
             ` : `
               <div class="overflow-x-auto">
                 <table class="w-full text-start text-xs sm:text-sm">
                   <thead>
                     <tr class="border-b border-slate-200 dark:border-slate-800 text-xs text-slate-500">
                       <th class="pb-3 px-2 text-start">المرجع</th>
-                      <th class="pb-3 px-2 text-start">المعاملة</th>
+                      <th class="pb-3 px-2 text-start">الوصف</th>
                       <th class="pb-3 px-2 text-start">HT</th>
                       <th class="pb-3 px-2 text-start">TVA</th>
                       <th class="pb-3 px-2 text-start">TTC</th>
-                      <th class="pb-3 px-2 text-start">الخطر</th>
+                      <th class="pb-3 px-2 text-start">Risk Score</th>
                       <th class="pb-3 px-2 text-start">إجراء</th>
                     </tr>
                   </thead>
                   <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
                     ${filtered.map((t) => {
-                      const r = detectTxRisk(t);
+                      const r = evaluateTransactionRisk(t);
                       return `
                         <tr>
-                          <td class="py-2.5 px-2 font-mono">${t.reference}</td>
+                          <td class="py-2.5 px-2 font-mono font-bold">${t.reference}</td>
                           <td class="py-2.5 px-2 font-bold">${t.label}</td>
                           <td class="py-2.5 px-2 font-mono">${formatDZD(r.ht)}</td>
                           <td class="py-2.5 px-2 font-mono">${formatDZD(r.tva)}</td>
                           <td class="py-2.5 px-2 font-mono font-bold">${formatDZD(r.ttc)}</td>
-                          <td class="py-2.5 px-2 font-bold">${r.level.toUpperCase()}</td>
-                          <td class="py-2.5 px-2 flex gap-1">
-                            <button onclick="editTx(${t.id})" class="rounded bg-indigo-50 dark:bg-indigo-950 px-2 py-1 text-xs font-bold text-indigo-600">تعديل</button>
-                            <button onclick="deleteTx(${t.id})" class="rounded bg-rose-50 dark:bg-rose-950 px-2 py-1 text-xs font-bold text-rose-600">حذف</button>
-                          </td>
+                          <td class="py-2.5 px-2 font-bold">${r.score}/100 (${r.category})</td>
+                          <td class="py-2.5 px-2"><button onclick="removeTransaction(${t.id})" class="rounded bg-rose-50 dark:bg-rose-950 px-2.5 py-1 text-xs font-bold text-rose-600">حذف</button></td>
                         </tr>
                       `;
                     }).join('')}
@@ -858,85 +1184,357 @@
         return;
       }
 
-      if (state.page === 'assistant') {
+      // 3. Smart Invoice Analyzer
+      if (state.page === 'invoices') {
         container.innerHTML = `
           <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-4">
-            <h2 class="text-lg font-extrabold">المساعد الذكي للتدقيق والاستنتاجات</h2>
-            <div class="flex gap-2">
-              <input id="ai-q" type="text" value="${state.aiQuestion}" placeholder="اسألي عن المخاطر أو الاستنتاجات..." class="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm" />
-              <button onclick="runAssistant()" class="rounded-xl bg-indigo-600 px-5 py-2 text-sm font-extrabold text-white">تحليل</button>
+            <h2 class="text-lg font-extrabold">محلل الفواتير الذكي (PDF / صور + كشف التكرار والمطابقة)</h2>
+            <div class="rounded-xl border border-dashed border-indigo-400 bg-indigo-50/40 dark:bg-indigo-950/20 p-4">
+              <label class="block text-xs font-extrabold mb-1.5">رفع فاتورة بصيغة PDF أو صورة (PNG / JPG)</label>
+              <input type="file" accept=".pdf,image/*" onchange="handleInvoiceFileUpload(event)" class="block w-full text-xs text-slate-500 file:me-3 file:rounded-xl file:border-0 file:bg-indigo-600 file:px-4 file:py-2 file:text-xs file:font-bold file:text-white" />
             </div>
-            <div class="rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50/60 dark:bg-indigo-950/30 p-4 text-xs sm:text-sm whitespace-pre-line leading-relaxed">${state.aiReply}</div>
+
+            <form onsubmit="saveAnalyzedInvoice(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <input id="inv-number" type="text" required placeholder="رقم الفاتورة المستخرج" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+              <input id="inv-date" type="date" value="${new Date().toISOString().slice(0, 10)}" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+              <input id="inv-supplier" type="text" required placeholder="اسم المورد / المتعامل" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+              <input id="inv-nif" type="text" placeholder="NIF المورد" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+              <input id="inv-ht" type="number" step="0.01" min="0.01" required placeholder="المبلغ HT (DZD)" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+              <input id="inv-vat" type="number" step="0.01" min="0" value="${state.config.tvaStandard}" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" />
+              <input id="inv-file-name" type="hidden" value="إدخال يدوي" />
+              <div class="sm:col-span-2 flex items-center text-xs font-bold">
+                <label class="flex items-center gap-2"><input id="inv-declared" type="checkbox" checked class="h-4 w-4" /> مطابقة ومصرح بها في التصريح الضريبي</label>
+              </div>
+              <div class="flex justify-end">
+                <button type="submit" class="rounded-xl bg-indigo-600 px-5 py-2 text-sm font-extrabold text-white">فحص وحفظ الفاتورة</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-3">
+            <h3 class="text-base font-extrabold">الفواتير المفحوصة (${state.invoices.length})</h3>
+            ${state.invoices.length === 0 ? '<p class="text-xs text-slate-500">لم يتم رفع أو فحص أي فاتورة بعد.</p>' : `
+              <div class="overflow-x-auto">
+                <table class="w-full text-start text-xs sm:text-sm">
+                  <thead>
+                    <tr class="border-b border-slate-200 dark:border-slate-800 text-xs text-slate-500">
+                      <th class="pb-2 px-2 text-start">رقم الفاتورة</th>
+                      <th class="pb-2 px-2 text-start">التاريخ</th>
+                      <th class="pb-2 px-2 text-start">المورد</th>
+                      <th class="pb-2 px-2 text-start">HT</th>
+                      <th class="pb-2 px-2 text-start">TVA</th>
+                      <th class="pb-2 px-2 text-start">TTC</th>
+                      <th class="pb-2 px-2 text-start">حالة الفحص</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                    ${state.invoices.map((i) => `
+                      <tr>
+                        <td class="py-2.5 px-2 font-mono font-bold">${i.invNumber}</td>
+                        <td class="py-2.5 px-2 font-mono">${i.date}</td>
+                        <td class="py-2.5 px-2">${i.supplier}</td>
+                        <td class="py-2.5 px-2 font-mono">${formatDZD(i.ht)}</td>
+                        <td class="py-2.5 px-2 font-mono">${formatDZD(i.tva)}</td>
+                        <td class="py-2.5 px-2 font-mono font-bold">${formatDZD(i.ttc)}</td>
+                        <td class="py-2.5 px-2 font-bold ${i.isDuplicate ? 'text-rose-600' : i.declaredInG50 ? 'text-emerald-600' : 'text-amber-600'}">
+                          ${i.isDuplicate ? 'فاتورة مكررة!' : i.declaredInG50 ? 'مطابقة ومصرح بها' : 'غير مطابقة للتصريح'}
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            `}
           </section>
         `;
         return;
       }
 
-      if (state.page === 'files' || state.page === 'reports') {
+      // 2. AI Financial Auditor
+      if (state.page === 'auditor') {
         container.innerHTML = `
           <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-4">
-            <h2 class="text-lg font-extrabold">الملفات والتقارير والطباعة</h2>
-            <p class="text-xs text-slate-600 dark:text-slate-300">المؤسسة: ${state.config.companyName || '—'} | NIF: ${state.config.nif || '—'} | NIS: ${state.config.nis || '—'} | IFU: ${state.config.ifu || '—'}</p>
-            <div class="flex flex-wrap gap-2 no-print">
-              <button onclick="exportCSV()" class="rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-extrabold text-white">تنزيل CSV</button>
-              <button onclick="window.print()" class="rounded-xl bg-cyan-600 px-4 py-2.5 text-xs font-extrabold text-white">طباعة / PDF</button>
+            <h2 class="text-lg font-extrabold">AI Financial Auditor — التدقيق المالي والجبائي الآلي</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div class="rounded-xl bg-slate-50 dark:bg-slate-800 p-3"><strong>المداخيل المسجلة:</strong> <span class="font-mono">${formatDZD(audit.totalSalesHT)}</span></div>
+              <div class="rounded-xl bg-slate-50 dark:bg-slate-800 p-3"><strong>المداخيل المصرح بها:</strong> <span class="font-mono">${formatDZD(audit.declaredSalesHT)}</span></div>
+              <div class="rounded-xl bg-slate-50 dark:bg-slate-800 p-3"><strong>المشتريات والأعباء:</strong> <span class="font-mono">${formatDZD(audit.totalPurchasesHT)}</span></div>
             </div>
-            ${renderAccountsTable()}
+            ${audit.findings.length === 0 ? `
+              <div class="rounded-xl bg-emerald-50 dark:bg-emerald-950/40 p-4 text-xs sm:text-sm font-bold text-emerald-800 dark:text-emerald-200">
+                لا توجد أخطاء أو تناقضات مكتشفة في البيانات المسجلة حالياً.
+              </div>
+            ` : `
+              <div class="space-y-3">
+                ${audit.findings.map((f) => `
+                  <div class="rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/40 dark:bg-rose-950/20 p-4 text-xs sm:text-sm space-y-1">
+                    <p class="font-extrabold text-rose-700 dark:text-rose-300">[${f.severity}] ${f.title}</p>
+                    <p>${f.detail}</p>
+                    <p class="font-bold text-indigo-600 dark:text-indigo-400">الإجراء المقترح: ${f.action}</p>
+                  </div>
+                `).join('')}
+              </div>
+            `}
           </section>
         `;
         return;
       }
 
+      // 4. Tax Risk Detection (Score 0 - 100)
       if (state.page === 'risk') {
-        const risky = state.transactions.filter((t) => detectTxRisk(t).level !== 'low');
+        container.innerHTML = `
+          <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-lg font-extrabold">Tax Risk Detection (0 — 100)</h2>
+              <span class="rounded-xl bg-slate-900 text-white px-3 py-1 font-mono text-xs font-extrabold">المتوسط العام: ${yearTxs.length ? audit.avgRiskScore + '/100' : 'لا بيانات'}</span>
+            </div>
+            ${yearTxs.length === 0 ? '<p class="text-xs text-slate-500">أضيفي معاملات لتقييم درجة المخاطر (Low / Medium / High / Critical).</p>' : `
+              <div class="space-y-3">
+                ${yearTxs.map((t) => {
+                  const r = evaluateTransactionRisk(t);
+                  const barCol = r.category === 'Critical' ? 'bg-rose-600' : r.category === 'High' ? 'bg-orange-500' : r.category === 'Medium' ? 'bg-amber-500' : 'bg-emerald-500';
+                  return `
+                    <div class="rounded-xl border border-slate-200 dark:border-slate-800 p-4 space-y-2 text-xs">
+                      <div class="flex items-center justify-between font-bold">
+                        <span>${t.label} (${t.reference})</span>
+                        <span>${r.score} / 100 — ${r.category}</span>
+                      </div>
+                      <div class="h-2.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                        <div class="h-full ${barCol}" style="width:${r.score}%"></div>
+                      </div>
+                      <p><strong>الأسباب:</strong> ${r.reasons.join(' ')}</p>
+                      <p class="text-indigo-600 dark:text-indigo-400"><strong>المعالجة:</strong> ${r.fixes.join(' ')}</p>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </section>
+        `;
+        return;
+      }
+
+      // 5. Compliance Monitoring (18 Accounts + Deadlines)
+      if (state.page === 'compliance') {
+        const undeclaredAccs = state.accounts.filter((a) => !a.declared).length;
         container.innerHTML = `
           <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-3">
-            <h2 class="text-lg font-extrabold">كشف المخاطر الضريبية (${risky.length})</h2>
-            ${risky.length === 0 ? '<p class="text-xs text-slate-500">لا توجد معاملات تحت التنبيه أو الخطر حالياً.</p>' : risky.map((t) => {
-              const r = detectTxRisk(t);
-              return `<div class="rounded-xl border border-slate-200 dark:border-slate-800 p-3 text-xs space-y-1"><strong>${t.label} (${r.level.toUpperCase()}):</strong> ${r.reasons.join(' ')} — <em>${r.actions.join(' ')}</em></div>`;
-            }).join('')}
+            <h2 class="text-lg font-extrabold">مراقبة الامتثال الضريبي والتنبيهات الدورية</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+              <div class="rounded-xl border border-amber-300 bg-amber-50/60 dark:bg-amber-950/30 p-3.5">
+                <strong>تصريح G50 الشهري:</strong>
+                <p class="mt-1">يُودع قبل يوم 20 من الشهر الموالي لتفادي غرامة التأخر (10% + 3% شهرياً).</p>
+              </div>
+              <div class="rounded-xl border border-indigo-300 bg-indigo-50/60 dark:bg-indigo-950/30 p-3.5">
+                <strong>التصريح السنوي (IBS / IRG):</strong>
+                <p class="mt-1">يُودع قبل 30 أفريل من السنة الموالية للسنة الجبائية ${state.config.fiscalYear}.</p>
+              </div>
+              <div class="rounded-xl border border-rose-300 bg-rose-50/60 dark:bg-rose-950/30 p-3.5">
+                <strong>حسابات غير مصرح بها:</strong>
+                <p class="mt-1 font-extrabold">${undeclaredAccs} حساب يحتاج إلى تسوية في التصريح.</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-3">
+            <h3 class="text-base font-extrabold">مراقبة الحسابات المحاسبية الـ 18</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-start text-xs sm:text-sm">
+                <thead>
+                  <tr class="border-b border-slate-200 dark:border-slate-800 text-xs text-slate-500">
+                    <th class="pb-2 px-2 text-start">الرمز</th>
+                    <th class="pb-2 px-2 text-start">الحساب</th>
+                    <th class="pb-2 px-2 text-start">مدين (DZD)</th>
+                    <th class="pb-2 px-2 text-start">دائن (DZD)</th>
+                    <th class="pb-2 px-2 text-start">الرصيد</th>
+                    <th class="pb-2 px-2 text-start">حالة التصريح</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                  ${state.accounts.map((acc) => {
+                    const bal = round2((Number(acc.debit) || 0) - (Number(acc.credit) || 0));
+                    return `
+                      <tr>
+                        <td class="py-2 px-2 font-mono font-bold">${acc.code}</td>
+                        <td class="py-2 px-2 font-bold">${acc.name}</td>
+                        <td class="py-2 px-2"><input type="number" step="0.01" min="0" value="${acc.debit}" onchange="updateAccountRow('${acc.code}','debit',this.value)" class="w-28 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2 py-1 font-mono text-xs" /></td>
+                        <td class="py-2 px-2"><input type="number" step="0.01" min="0" value="${acc.credit}" onchange="updateAccountRow('${acc.code}','credit',this.value)" class="w-28 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2 py-1 font-mono text-xs" /></td>
+                        <td class="py-2 px-2 font-mono font-bold">${formatDZD(bal)}</td>
+                        <td class="py-2 px-2">
+                          <label class="inline-flex items-center gap-1.5 text-xs font-bold">
+                            <input type="checkbox" ${acc.declared ? 'checked' : ''} onchange="updateAccountRow('${acc.code}','declared',this.checked)" />
+                            <span>${acc.declared ? 'مصرح به' : 'ناقص'}</span>
+                          </label>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
           </section>
         `;
         return;
       }
 
-      if (state.page === 'regulations') {
+      // 8. What-If Tax Simulator
+      if (state.page === 'simulator') {
+        const baseRev = totalIncomes > 0 ? totalIncomes : 1000000;
+        const baseExp = totalExpenses > 0 ? totalExpenses : 400000;
+        const simRev = round2(baseRev * (1 + state.simIncomeDeltaPct / 100));
+        const simExp = round2(baseExp * (1 + state.simExpenseDeltaPct / 100));
+
+        const beforeTax = calculateAlgerianTaxes({
+          revenueHT: baseRev, deductibleExpenseHT: baseExp, nonDeductibleExpenseHT: 0,
+          vatRate: state.config.tvaStandard, regime: state.config.taxRegime,
+          ibsRate: state.config.ibsRate, ifuRate: state.config.ifuRate, irgAnnualBracketTax: 0, paidTax: 0, monthsLate: 0
+        });
+
+        const afterTax = calculateAlgerianTaxes({
+          revenueHT: simRev, deductibleExpenseHT: simExp, nonDeductibleExpenseHT: 0,
+          vatRate: state.simVatRate, regime: state.config.taxRegime,
+          ibsRate: state.config.ibsRate, ifuRate: state.config.ifuRate, irgAnnualBracketTax: 0, paidTax: 0, monthsLate: 0
+        });
+
         container.innerHTML = `
-          <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-2">
-            <h2 class="text-lg font-extrabold">اللوائح وقواعد الفحص</h2>
-            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">يتم الفحص وفق توفر الفاتورة، القابلية للخصم، مراقبة السقف النقدي، ومعدلات TVA المرجعية (${state.config.standardVat}% و ${state.config.reducedVat}%).</p>
+          <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-4">
+            <h2 class="text-lg font-extrabold">What-If Tax Simulator — محاكي السيناريوهات الضريبية</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+              <div>
+                <label class="block font-bold mb-1">نسبة التغير في المداخيل: ${state.simIncomeDeltaPct}%</label>
+                <input type="range" min="-50" max="100" value="${state.simIncomeDeltaPct}" oninput="state.simIncomeDeltaPct=Number(this.value); renderPage();" class="w-full" />
+              </div>
+              <div>
+                <label class="block font-bold mb-1">نسبة التغير في المصاريف: ${state.simExpenseDeltaPct}%</label>
+                <input type="range" min="-50" max="100" value="${state.simExpenseDeltaPct}" oninput="state.simExpenseDeltaPct=Number(this.value); renderPage();" class="w-full" />
+              </div>
+              <div>
+                <label class="block font-bold mb-1">نسبة TVA المحاكاة (%)</label>
+                <input type="number" step="0.5" min="0" max="30" value="${state.simVatRate}" onchange="state.simVatRate=Number(this.value); renderPage();" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+              <div class="rounded-xl border border-slate-200 dark:border-slate-800 p-4 space-y-1.5">
+                <h3 class="font-extrabold text-slate-500">قبل المحاكاة (الوضعية الأساسية)</h3>
+                <p>المداخيل HT: <strong class="font-mono">${formatDZD(beforeTax.rev)}</strong></p>
+                <p>المصاريف HT: <strong class="font-mono">${formatDZD(beforeTax.dedExp)}</strong></p>
+                <p>صافي TVA: <strong class="font-mono">${formatDZD(beforeTax.netTvaDue)}</strong></p>
+                <p>الضريبة المباشرة: <strong class="font-mono">${formatDZD(beforeTax.directTaxDue)}</strong></p>
+                <p class="pt-1 font-extrabold">الإجمالي الضريبي: <span class="font-mono">${formatDZD(beforeTax.totalTaxBeforePenalty)}</span></p>
+              </div>
+              <div class="rounded-xl border border-indigo-300 dark:border-indigo-800 bg-indigo-50/40 dark:bg-indigo-950/30 p-4 space-y-1.5">
+                <h3 class="font-extrabold text-indigo-600 dark:text-indigo-400">بعد المحاكاة (السيناريو المتوقع)</h3>
+                <p>المداخيل HT: <strong class="font-mono">${formatDZD(afterTax.rev)}</strong></p>
+                <p>المصاريف HT: <strong class="font-mono">${formatDZD(afterTax.dedExp)}</strong></p>
+                <p>صافي TVA: <strong class="font-mono">${formatDZD(afterTax.netTvaDue)}</strong></p>
+                <p>الضريبة المباشرة: <strong class="font-mono">${formatDZD(afterTax.directTaxDue)}</strong></p>
+                <p class="pt-1 font-extrabold">الإجمالي الضريبي المتوقع: <span class="font-mono text-indigo-600">${formatDZD(afterTax.totalTaxBeforePenalty)}</span></p>
+              </div>
+            </div>
           </section>
         `;
         return;
       }
 
-      if (state.page === 'activity') {
+      // 7. Advanced Reports
+      if (state.page === 'reports') {
         container.innerHTML = `
-          <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-2">
-            <h2 class="text-lg font-extrabold">سجل النشاط</h2>
-            <ul class="list-disc ps-5 text-xs sm:text-sm space-y-1">${state.activities.map((a) => `<li>${a.text} (${a.time})</li>`).join('') || '<li>لا يوجد نشاط بعد.</li>'}</ul>
+          <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-4 print-card">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-lg font-extrabold">تقرير التدقيق الضريبي والمالي — السنة ${state.config.fiscalYear}</h2>
+                <p class="text-xs text-slate-500">المؤسسة: ${state.config.companyName || '—'} | NIF: ${state.config.nif || '—'} | NIS: ${state.config.nis || '—'} | IFU: ${state.config.ifu || '—'}</p>
+              </div>
+              <div class="flex gap-2 no-print">
+                <button onclick="exportExcelCSV()" class="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-extrabold text-white">تصدير Excel (CSV)</button>
+                <button onclick="window.print()" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-extrabold text-white">تصدير / طباعة PDF</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div class="rounded-xl bg-slate-50 dark:bg-slate-800 p-3"><strong>إجمالي المداخيل HT:</strong> <span class="font-mono">${formatDZD(totalIncomes)}</span></div>
+              <div class="rounded-xl bg-slate-50 dark:bg-slate-800 p-3"><strong>إجمالي المصاريف HT:</strong> <span class="font-mono">${formatDZD(totalExpenses)}</span></div>
+              <div class="rounded-xl bg-slate-50 dark:bg-slate-800 p-3"><strong>صافي TVA المستحقة:</strong> <span class="font-mono">${formatDZD(netTaxDue)}</span></div>
+            </div>
+
+            <h3 class="text-sm font-extrabold pt-2">الأخطاء والمخاطر والتوصيات المكتشفة</h3>
+            ${audit.findings.length === 0 ? '<p class="text-xs text-slate-500">لا توجد مخالفات مسجلة في التقرير الحالي.</p>' : `
+              <ul class="list-disc ps-5 text-xs space-y-1.5">
+                ${audit.findings.map((f) => `<li><strong>[${f.severity}] ${f.title}:</strong> ${f.detail} <em>(التوصية: ${f.action})</em></li>`).join('')}
+              </ul>
+            `}
           </section>
         `;
         return;
       }
 
+      // 10. Legal Accuracy & Algeria Rules
+      if (state.page === 'legal') {
+        container.innerHTML = `
+          <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-4">
+            <h2 class="text-lg font-extrabold">الدقة القانونية والإعدادات التشريعية الجزائرية</h2>
+            <form onsubmit="saveLegalConfig(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div><label class="block text-xs font-bold mb-1">اسم المؤسسة</label><input id="l-comp" type="text" value="${state.config.companyName}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" /></div>
+              <div><label class="block text-xs font-bold mb-1">NIF</label><input id="l-nif" type="text" value="${state.config.nif}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" /></div>
+              <div><label class="block text-xs font-bold mb-1">NIS</label><input id="l-nis" type="text" value="${state.config.nis}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" /></div>
+              <div><label class="block text-xs font-bold mb-1">IFU</label><input id="l-ifu" type="text" value="${state.config.ifu}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" /></div>
+              <div>
+                <label class="block text-xs font-bold mb-1">النظام الجبائي الافتراضي</label>
+                <select id="l-regime" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm">
+                  <option value="reel" ${state.config.taxRegime === 'reel' ? 'selected' : ''}>النظام الحقيقي (IBS)</option>
+                  <option value="irg" ${state.config.taxRegime === 'irg' ? 'selected' : ''}>النظام الحقيقي (IRG)</option>
+                  <option value="ifu" ${state.config.taxRegime === 'ifu' ? 'selected' : ''}>النظام الجزافي (IFU)</option>
+                </select>
+              </div>
+              <div><label class="block text-xs font-bold mb-1">نسبة TVA العادية (%)</label><input id="l-tva-std" type="number" step="0.01" value="${state.config.tvaStandard}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" /></div>
+              <div><label class="block text-xs font-bold mb-1">نسبة TVA المخفضة (%)</label><input id="l-tva-red" type="number" step="0.01" value="${state.config.tvaReduced}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" /></div>
+              <div><label class="block text-xs font-bold mb-1">نسبة IBS (%)</label><input id="l-ibs" type="number" step="0.01" value="${state.config.ibsRate}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" /></div>
+              <div><label class="block text-xs font-bold mb-1">نسبة IFU (%)</label><input id="l-ifu-rate" type="number" step="0.01" value="${state.config.ifuRate}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" /></div>
+              <div><label class="block text-xs font-bold mb-1">سقف الدفع النقدي المرجعي (DZD)</label><input id="l-cash" type="number" step="1" value="${state.config.cashCeilingDzd}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" /></div>
+              <div><label class="block text-xs font-bold mb-1">تاريخ آخر تحديث قانوني</label><input id="l-updated" type="date" value="${state.config.lastLegalUpdate}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" /></div>
+              <div class="sm:col-span-2 lg:col-span-3"><label class="block text-xs font-bold mb-1">المرجع القانوني المعتمد</label><input id="l-ref" type="text" value="${state.config.legalRef}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" /></div>
+              <div class="sm:col-span-2 lg:col-span-3">
+                <button type="submit" class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-extrabold text-white">حفظ القواعد القانونية</button>
+              </div>
+            </form>
+          </section>
+        `;
+        return;
+      }
+
+      // 9. Database & Security + Audit Logs + Backup
       container.innerHTML = `
         <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-4">
-          <h2 class="text-lg font-extrabold">الإعدادات والجزائر (NIF / NIS / IFU — DZD)</h2>
-          <form onsubmit="saveSettings(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            <div><label class="block text-xs font-bold mb-1">اسم المؤسسة</label><input id="cfg-company" type="text" value="${state.config.companyName}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" /></div>
-            <div><label class="block text-xs font-bold mb-1">NIF</label><input id="cfg-nif" type="text" value="${state.config.nif}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" /></div>
-            <div><label class="block text-xs font-bold mb-1">NIS</label><input id="cfg-nis" type="text" value="${state.config.nis}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" /></div>
-            <div><label class="block text-xs font-bold mb-1">IFU</label><input id="cfg-ifu" type="text" value="${state.config.ifu}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" /></div>
-            <div><label class="block text-xs font-bold mb-1">معدل TVA عادي (%)</label><input id="cfg-std-vat" type="number" step="0.01" value="${state.config.standardVat}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" /></div>
-            <div><label class="block text-xs font-bold mb-1">معدل TVA مخفض (%)</label><input id="cfg-red-vat" type="number" step="0.01" value="${state.config.reducedVat}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" /></div>
-            <div><label class="block text-xs font-bold mb-1">سقف الدفع النقدي (DZD)</label><input id="cfg-cash-limit" type="number" step="1" value="${state.config.cashLimitDzd}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" /></div>
-            <div class="sm:col-span-2 lg:col-span-3 flex gap-2">
-              <button type="submit" class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-extrabold text-white">حفظ الإعدادات</button>
-              <button type="button" onclick="state.transactions=[]; saveJson(STORAGE_TX,[]); renderPage(); showBanner('info','تم مسح المعاملات.');" class="rounded-xl border border-rose-500 px-4 py-2.5 text-xs font-extrabold text-rose-600">مسح المعاملات</button>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-extrabold">الأمان، الصلاحيات، والنسخ الاحتياطي</h2>
+              <p class="text-xs text-slate-500">المستخدم الحالي: <strong>${state.auth.user}</strong> | الصلاحية: <strong>${state.auth.role}</strong></p>
             </div>
-          </form>
+            <button onclick="openAuthModal()" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-extrabold text-white">تبديل المستخدم / الصلاحية</button>
+          </div>
+
+          <div class="flex flex-wrap gap-2.5 pt-1">
+            <button onclick="exportFullBackup()" class="rounded-xl bg-cyan-600 px-4 py-2 text-xs font-extrabold text-white">تنزيل نسخة احتياطية كاملة (JSON)</button>
+            <label class="cursor-pointer rounded-xl border border-indigo-600 px-4 py-2 text-xs font-extrabold text-indigo-600 dark:text-indigo-300">
+              استعادة نسخة احتياطية
+              <input type="file" accept="application/json,.json" onchange="importFullBackup(event)" class="hidden" />
+            </label>
+          </div>
+        </section>
+
+        <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-3">
+          <h3 class="text-base font-extrabold">سجل العمليات والتعديلات (Audit Logs — ${state.auditLogs.length})</h3>
+          ${state.auditLogs.length === 0 ? '<p class="text-xs text-slate-500">لا توجد عمليات مسجلة في السجل بعد.</p>' : `
+            <div class="max-h-80 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+              ${state.auditLogs.map((l) => `
+                <div class="py-2.5 flex flex-wrap items-center justify-between gap-2">
+                  <div><strong class="text-indigo-600 dark:text-indigo-400">[${l.user} • ${l.role}]</strong> <span class="font-bold">${l.action}:</span> ${l.detail}</div>
+                  <span class="font-mono text-[11px] text-slate-400">${l.timestamp}</span>
+                </div>
+              `).join('')}
+            </div>
+          `}
         </section>
       `;
     }
@@ -944,15 +1542,6 @@
     window.addEventListener('DOMContentLoaded', () => {
       renderChrome();
       renderPage();
-      setTimeout(() => {
-        const splash = document.getElementById('splash-screen');
-        const app = document.getElementById('app-root');
-        splash.style.opacity = '0';
-        setTimeout(() => {
-          splash.classList.add('hidden');
-          app.classList.remove('hidden');
-        }, 350);
-      }, 1200);
     });
   </script>
 </body>
