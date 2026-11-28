@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TaxGuard AI — Fiscal Audit & 18-Account Analytical Engine</title>
+  <title>TaxGuard AI — Fiscal Audit & Compliance (DZD)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -35,14 +35,18 @@
       100% { width: 100%; }
     }
     .shield-anim { animation: pulseShield 1.8s infinite ease-in-out; }
-    .progress-anim { animation: loadBar 2s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+    .progress-anim { animation: loadBar 1.2s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @media print {
+      header, nav, .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300">
 
-  <!-- Animated Splash Screen -->
+  <!-- Splash Screen -->
   <div id="splash-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-950 text-white transition-opacity duration-500">
     <div class="shield-anim mb-5 flex h-24 w-24 items-center justify-center rounded-3xl bg-gradient-to-tr from-indigo-600 to-cyan-500 shadow-2xl">
       <svg class="h-14 w-14 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -50,16 +54,16 @@
       </svg>
     </div>
     <h1 class="text-3xl font-extrabold bg-gradient-to-r from-indigo-400 to-cyan-300 bg-clip-text text-transparent">TaxGuard AI</h1>
-    <p class="mt-2 text-xs text-slate-400">18-Account Fiscal Audit & Analytical Engine</p>
+    <p class="mt-2 text-xs text-slate-400">Algerian Tax Compliance & Risk Engine (DZD)</p>
     <div class="mt-7 h-1.5 w-52 overflow-hidden rounded-full bg-slate-800">
       <div class="progress-anim h-full rounded-full bg-gradient-to-r from-indigo-500 to-cyan-400"></div>
     </div>
   </div>
 
-  <!-- Application Container -->
+  <!-- Application Root -->
   <div id="app-root" class="hidden min-h-screen flex flex-col pb-24">
 
-    <!-- Top Header -->
+    <!-- Header -->
     <header class="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md">
       <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
         <button onclick="navigateTo('dashboard')" class="flex items-center gap-3 text-start">
@@ -77,15 +81,8 @@
         <div class="flex items-center gap-2">
           <select id="lang-switcher" onchange="setLanguage(this.value)" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-2.5 py-2 text-xs font-bold focus:outline-none">
             <option value="ar">العربية</option>
-            <option value="en">EN</option>
             <option value="fr">FR</option>
-          </select>
-
-          <select id="curr-switcher" onchange="setCurrency(this.value)" class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-2.5 py-2 text-xs font-bold focus:outline-none">
-            <option value="DZD">DZD</option>
-            <option value="USD">USD</option>
-            <option value="EUR">EUR</option>
-            <option value="SAR">SAR</option>
+            <option value="en">EN</option>
           </select>
 
           <button onclick="toggleTheme()" aria-label="Theme" class="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
@@ -109,20 +106,34 @@
       </div>
     </header>
 
-    <!-- Dedicated Page Content -->
+    <!-- Feedback Banner -->
+    <div id="feedback-banner" class="hidden mx-auto w-full max-w-6xl px-4 pt-4 sm:px-6 no-print"></div>
+
+    <!-- Main Page Content -->
     <main id="page-container" class="mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:px-6 space-y-5"></main>
 
-    <!-- 12-Icon Bottom Navigation Bar -->
+    <!-- 10-Icon Bottom Navigation Bar -->
     <nav class="fixed bottom-0 inset-x-0 z-40 border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
-      <div id="bottom-nav-12" class="mx-auto flex max-w-6xl items-center justify-between gap-1 overflow-x-auto no-scrollbar px-2 py-2"></div>
+      <div id="bottom-nav-10" class="mx-auto flex max-w-6xl items-center justify-between gap-1 overflow-x-auto no-scrollbar px-2 py-2"></div>
     </nav>
   </div>
 
   <script>
-    const CASH_CEILING_DZD = 100000;
-    const STORAGE_KEY = 'taxguard_ai_18accounts_v1';
+    const STORAGE_TX = 'taxguard_dz_fixed_tx_v1';
+    const STORAGE_ACC = 'taxguard_dz_fixed_acc_v1';
+    const STORAGE_CFG = 'taxguard_dz_fixed_cfg_v1';
+    const STORAGE_ACT = 'taxguard_dz_fixed_act_v1';
 
-    // 18 حساباً محاسبياً/جبائياً مع تحليل واستنتاجات لكل حساب
+    const defaultConfig = {
+      companyName: '',
+      nif: '',
+      nis: '',
+      ifu: '',
+      standardVat: 19,
+      reducedVat: 9,
+      cashLimitDzd: 100000
+    };
+
     const defaultAccounts = [
       { code: '101', name: 'رأس المال والاحتياطات', group: 'رؤوس الأموال', debit: 0, credit: 600000, vatRate: 0, deductible: true, cash: false, hasInvoice: true },
       { code: '213', name: 'البناءات والمنشآت', group: 'الأصول الثابتة', debit: 450000, credit: 0, vatRate: 19, deductible: true, cash: false, hasInvoice: true },
@@ -130,119 +141,134 @@
       { code: '30', name: 'مخزون المواد واللوازم', group: 'المخزونات', debit: 185000, credit: 0, vatRate: 19, deductible: true, cash: false, hasInvoice: true },
       { code: '401', name: 'موردو المخزونات والخدمات', group: 'الخصوم الجارية', debit: 40000, credit: 210000, vatRate: 19, deductible: true, cash: false, hasInvoice: true },
       { code: '411', name: 'الزبائن والحسابات الملحقة', group: 'الأصول الجارية', debit: 260000, credit: 50000, vatRate: 19, deductible: true, cash: false, hasInvoice: true },
-      { code: '4456', name: 'الرسم على القيمة المضافة القابل للخصم (TVA Déductible)', group: 'الضرائب والرسوم', debit: 62000, credit: 8500, vatRate: 19, deductible: false, cash: false, hasInvoice: true },
-      { code: '4457', name: 'الرسم على القيمة المضافة المحصل (TVA Collectée)', group: 'الضرائب والرسوم', debit: 0, credit: 98000, vatRate: 19, deductible: true, cash: false, hasInvoice: true },
+      { code: '4456', name: 'TVA القابلة للخصم (Déductible)', group: 'الضرائب والرسوم', debit: 62000, credit: 8500, vatRate: 19, deductible: false, cash: false, hasInvoice: true },
+      { code: '4457', name: 'TVA المحصلة (Collectée)', group: 'الضرائب والرسوم', debit: 0, credit: 98000, vatRate: 19, deductible: true, cash: false, hasInvoice: true },
       { code: '512', name: 'البنوك والحسابات الجارية', group: 'الخزينة', debit: 390000, credit: 175000, vatRate: 0, deductible: true, cash: false, hasInvoice: true },
       { code: '53', name: 'الصندوق (الدفع النقدي)', group: 'الخزينة', debit: 165000, credit: 135000, vatRate: 0, deductible: true, cash: true, hasInvoice: true },
-      { code: '601', name: 'المشتريات المخزنة من المواد الأولية', group: 'الأعباء', debit: 195000, credit: 0, vatRate: 19, deductible: true, cash: false, hasInvoice: true },
+      { code: '601', name: 'المشتريات المخزنة', group: 'الأعباء', debit: 195000, credit: 0, vatRate: 19, deductible: true, cash: false, hasInvoice: true },
       { code: '613', name: 'الإيجارات والأعباء الإيجارية', group: 'الأعباء', debit: 85000, credit: 0, vatRate: 19, deductible: true, cash: false, hasInvoice: true },
       { code: '622', name: 'أتعاب الاستشارة والخبرات', group: 'الأعباء', debit: 55000, credit: 0, vatRate: 19, deductible: true, cash: false, hasInvoice: true },
       { code: '625', name: 'التنقلات والاستقبالات والهدايا', group: 'الأعباء', debit: 78000, credit: 0, vatRate: 19, deductible: false, cash: true, hasInvoice: false },
       { code: '626', name: 'مصاريف البريد والاتصالات', group: 'الأعباء', debit: 24000, credit: 0, vatRate: 19, deductible: true, cash: false, hasInvoice: true },
-      { code: '64', name: 'الضرائب والرسوم والمدفوعات المماثلة', group: 'الأعباء', debit: 42000, credit: 0, vatRate: 0, deductible: false, cash: false, hasInvoice: true },
+      { code: '64', name: 'الضرائب والرسوم المماثلة', group: 'الأعباء', debit: 42000, credit: 0, vatRate: 0, deductible: false, cash: false, hasInvoice: true },
       { code: '695', name: 'الضرائب على الأرباح (IBS / IRG)', group: 'الضرائب والرسوم', debit: 95000, credit: 0, vatRate: 0, deductible: false, cash: false, hasInvoice: true },
-      { code: '706', name: 'تقديم الخدمات والإيرادات التشغيلية', group: 'الإيرادات', debit: 0, credit: 520000, vatRate: 19, deductible: true, cash: false, hasInvoice: true }
+      { code: '706', name: 'تقديم الخدمات والإيرادات', group: 'الإيرادات', debit: 0, credit: 520000, vatRate: 19, deductible: true, cash: false, hasInvoice: true }
     ];
 
-    function loadAccounts() {
+    function loadJson(key, fallback) {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return [...defaultAccounts];
-        const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) && parsed.length >= 15 ? parsed : [...defaultAccounts];
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
       } catch (_) {
-        return [...defaultAccounts];
+        return fallback;
       }
     }
 
-    function persistAccounts() {
+    function saveJson(key, value) {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.accounts));
+        localStorage.setItem(key, JSON.stringify(value));
       } catch (_) {}
     }
 
     const state = {
       lang: 'ar',
-      currency: 'DZD',
       dark: false,
       page: 'dashboard',
       menuOpen: false,
-      groupFilter: 'ALL',
+      editingTxId: null,
+      selectedTxId: null,
+      searchQuery: '',
+      statusFilter: 'ALL',
+      dateFrom: '',
+      dateTo: '',
+      calcPreview: null,
       aiQuestion: '',
-      aiReply: 'مرحباً بكِ في المساعد الذكي: يقرأ المساعد جميع الحسابات الـ 18 ويستخرج الجداول التحليلية والاستنتاجات الجبائية فوراً.',
-      accounts: loadAccounts(),
-      activities: [
-        'تم تحميل 18 حساباً محاسبياً مع التحليلات والاستنتاجات',
-        'نظام الصفحات المستقلة جاهز'
-      ]
+      aiReply: 'المساعد الذكي جاهز: يقرأ معاملاتكِ الفعلية والحسابات الـ 18 ويستخرج التحليلات والاستنتاجات.',
+      transactions: loadJson(STORAGE_TX, []),
+      accounts: loadJson(STORAGE_ACC, defaultAccounts),
+      config: { ...defaultConfig, ...loadJson(STORAGE_CFG, {}) },
+      activities: loadJson(STORAGE_ACT, [])
     };
 
-    const rates = { DZD: 1, USD: 1 / 134.5, EUR: 0.92 / 134.5, SAR: 3.75 / 134.5 };
-    const symbols = { DZD: 'د.ج ', USD: '$', EUR: '€', SAR: 'ر.س ' };
-
-    const bottom12Keys = [
+    const bottom10Keys = [
       'dashboard',
       'transactions',
-      'invoices',
       'calculator',
+      'risk',
       'assistant',
       'files',
-      'compliance',
       'reports',
       'regulations',
-      'deadlines',
-      'history',
+      'activity',
       'settings'
     ];
 
     const menuExtraKeys = [
-      'files', 'compliance', 'regulations', 'deadlines', 'reports',
-      'notifications', 'currency', 'history', 'language',
-      'theme', 'settings', 'help', 'about'
+      'files',
+      'reports',
+      'regulations',
+      'activity',
+      'settings'
     ];
 
     const icons = {
       dashboard: '<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>',
       transactions: '<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>',
-      invoices: '<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>',
       calculator: '<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>',
+      risk: '<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>',
       assistant: '<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>',
       files: '<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>',
-      compliance: '<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
       reports: '<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>',
       regulations: '<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>',
-      deadlines: '<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>',
-      history: '<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
-      settings: '<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>',
-      notifications: '<svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>',
-      currency: '<svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
-      language: '<svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>',
-      theme: '<svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>',
-      help: '<svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
-      about: '<svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>'
+      activity: '<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
+      settings: '<svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>'
     };
 
-    const labelsMap = {
+    const dict = {
       ar: {
-        dashboard: 'الرئيسية', transactions: 'المعاملات', invoices: 'الفواتير', calculator: 'الحاسبة',
-        assistant: 'المساعد', files: 'الملفات', compliance: 'الامتثال', reports: 'التقارير',
-        regulations: 'اللوائح', deadlines: 'المواعيد', history: 'السجل', settings: 'الإعدادات',
-        notifications: 'الإشعارات', currency: 'العملات', language: 'اللغة', theme: 'المظهر',
-        help: 'المساعدة', about: 'حول التطبيق'
-      },
-      en: {
-        dashboard: 'Dashboard', transactions: 'Accounts', invoices: 'Invoices', calculator: 'Calculator',
-        assistant: 'AI Assistant', files: 'Files', compliance: 'Compliance', reports: 'Reports',
-        regulations: 'Regulations', deadlines: 'Deadlines', history: 'History', settings: 'Settings',
-        notifications: 'Alerts', currency: 'Currency', language: 'Language', theme: 'Theme',
-        help: 'Help', about: 'About'
+        dir: 'rtl',
+        labels: {
+          dashboard: 'الرئيسية',
+          transactions: 'المعاملات',
+          calculator: 'الحاسبة',
+          risk: 'المخاطر',
+          assistant: 'المساعد',
+          files: 'الملفات',
+          reports: 'التقارير',
+          regulations: 'اللوائح',
+          activity: 'السجل',
+          settings: 'الإعدادات'
+        }
       },
       fr: {
-        dashboard: 'Accueil', transactions: 'Comptes', invoices: 'Factures', calculator: 'Calculateur',
-        assistant: 'Assistant IA', files: 'Fichiers', compliance: 'Conformité', reports: 'Rapports',
-        regulations: 'Règles', deadlines: 'Échéances', history: 'Historique', settings: 'Paramètres',
-        notifications: 'Alertes', currency: 'Devises', language: 'Langue', theme: 'Thème',
-        help: 'Aide', about: 'À propos'
+        dir: 'ltr',
+        labels: {
+          dashboard: 'Accueil',
+          transactions: 'Transactions',
+          calculator: 'Calculateur',
+          risk: 'Risques',
+          assistant: 'Assistant IA',
+          files: 'Fichiers',
+          reports: 'Rapports',
+          regulations: 'Règles',
+          activity: 'Activité',
+          settings: 'Paramètres'
+        }
+      },
+      en: {
+        dir: 'ltr',
+        labels: {
+          dashboard: 'Dashboard',
+          transactions: 'Transactions',
+          calculator: 'Calculator',
+          risk: 'Risks',
+          assistant: 'AI Assistant',
+          files: 'Files',
+          reports: 'Reports',
+          regulations: 'Regulations',
+          activity: 'Activity',
+          settings: 'Settings'
+        }
       }
     };
 
@@ -250,108 +276,251 @@
       return Math.round((Number(n) + Number.EPSILON) * 100) / 100;
     }
 
-    function money(dzd) {
-      return `${symbols[state.currency]}${round2(dzd * rates[state.currency]).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    function formatDZD(val) {
+      return `${round2(val).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} DZD`;
     }
 
-    function logActivity(msg) {
-      state.activities.unshift(msg);
-      if (state.activities.length > 30) state.activities.pop();
+    function showBanner(type, msg) {
+      const el = document.getElementById('feedback-banner');
+      const cls = {
+        success: 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200',
+        error: 'border-rose-300 bg-rose-50 text-rose-800 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-200',
+        info: 'border-indigo-300 bg-indigo-50 text-indigo-800 dark:border-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-200'
+      }[type] || 'border-indigo-300 bg-indigo-50 text-indigo-800';
+      el.className = 'mx-auto w-full max-w-6xl px-4 pt-4 sm:px-6 no-print';
+      el.innerHTML = `<div class="rounded-xl border px-4 py-3 text-xs sm:text-sm font-bold ${cls}">${msg}</div>`;
+      el.classList.remove('hidden');
+    }
+
+    function hideBanner() {
+      const el = document.getElementById('feedback-banner');
+      el.classList.add('hidden');
+      el.innerHTML = '';
+    }
+
+    function logActivity(text) {
+      state.activities.unshift({ id: Date.now() + Math.random(), text, time: new Date().toLocaleString('ar-DZ') });
+      if (state.activities.length > 40) state.activities.pop();
+      saveJson(STORAGE_ACT, state.activities);
+    }
+
+    function detectTxRisk(tx) {
+      const ht = Math.max(0, Number(tx.ht) || 0);
+      const rate = Math.max(0, Number(tx.vatRate) || 0);
+      const tva = round2((ht * rate) / 100);
+      const ttc = round2(ht + tva);
+      const stdVat = Number(state.config.standardVat) || 19;
+      const redVat = Number(state.config.reducedVat) || 9;
+      const cashLimit = Number(state.config.cashLimitDzd) || 100000;
+
+      const reasons = [];
+      const actions = [];
+      let level = 'low';
+
+      if (tx.type === 'personal') {
+        level = 'high';
+        reasons.push('مصروف شخصي/غير مبرر يُستبعد من الخصم الضريبي.');
+        actions.push('فصل المصروف عن حسابات النشاط المهني.');
+      }
+      if (!tx.hasInvoice) {
+        level = 'high';
+        reasons.push('غياب الفاتورة النظامية المرفقة.');
+        actions.push('إرفاق فاتورة رسمية مستوفاة الشروط.');
+      }
+      if (tx.payment === 'cash' && ttc > cashLimit) {
+        if (level !== 'high') level = 'medium';
+        reasons.push(`الدفع النقدي (${formatDZD(ttc)}) يتجاوز الحد المرجعي (${formatDZD(cashLimit)}).`);
+        actions.push('اعتماد الدفع البنكي أو الإلكتروني وتوثيق العملية.');
+      }
+      if ((tx.type === 'sale' || tx.type === 'purchase') && rate !== stdVat && rate !== redVat && rate !== 0) {
+        if (level !== 'high') level = 'medium';
+        reasons.push(`نسبة TVA (${rate}%) تختلف عن المعدلين المرجعيين (${stdVat}% و ${redVat}%).`);
+        actions.push('التحقق من المعدل المطبق حسب طبيعة النشاط.');
+      }
+      if (reasons.length === 0) {
+        reasons.push('المعاملة متسقة مع قواعد الفحص الحالية.');
+        actions.push('لا يوجد إجراء تصحيحي مطلوب.');
+      }
+
+      return { ht: round2(ht), rate: round2(rate), tva, ttc, level, reasons, actions };
     }
 
     function analyzeAccount(acc) {
       const debit = Math.max(0, Number(acc.debit) || 0);
       const credit = Math.max(0, Number(acc.credit) || 0);
-      const netBalance = round2(debit - credit);
-      const absBalance = Math.abs(netBalance);
-      const vatEst = round2((absBalance * (Number(acc.vatRate) || 0)) / 100);
-
+      const balance = round2(debit - credit);
+      const absBal = Math.abs(balance);
       let risk = 'low';
       let riskAmount = 0;
-      let conclusion = 'رصيد متوازن ومتوافق مع القواعد المحاسبية والجبائية.';
+      let conclusion = 'استنتاج: رصيد متوافق مع القواعد المحاسبية.';
 
       if (!acc.hasInvoice) {
         risk = 'high';
-        riskAmount = absBalance;
-        conclusion = 'استنتاج: غياب الفاتورة النظامية يعرّض الرصيد لرفض الخصم الضريبي أثناء الرقابة.';
+        riskAmount = absBal;
+        conclusion = 'استنتاج: غياب الفاتورة النظامية يعرّض الرصيد لرفض الخصم.';
       } else if (!acc.deductible) {
         risk = 'high';
-        riskAmount = absBalance;
-        conclusion = 'استنتاج: حساب غير قابل للخصم أو يتطلب معالجة ضريبية خاصة؛ يُستبعد من وعاء الخصم.';
-      } else if (acc.cash && Math.max(debit, credit) > CASH_CEILING_DZD) {
+        riskAmount = absBal;
+        conclusion = 'استنتاج: حساب غير قابل للخصم أو يتطلب معالجة ضريبية خاصة.';
+      } else if (acc.cash && Math.max(debit, credit) > (Number(state.config.cashLimitDzd) || 100000)) {
         risk = 'medium';
-        riskAmount = Math.max(debit, credit) - CASH_CEILING_DZD;
-        conclusion = 'استنتاج: حركة نقدية تفوق سقف الدفع النقدي؛ يُنصح بتوثيقها وتفضيل التحويل البنكي.';
-      } else {
-        conclusion = netBalance >= 0
-          ? 'استنتاج: رصيد مدين منتظم يدعم الوضعية التشغيلية أو الضريبية.'
-          : 'استنتاج: رصيد دائن منتظم يعكس التزاماً أو إيراداً مصرحاً به.';
+        riskAmount = Math.max(debit, credit) - (Number(state.config.cashLimitDzd) || 100000);
+        conclusion = 'استنتاج: حركة نقدية تفوق الحد المرجعي؛ يُنصح بالتوثيق أو التحويل البنكي.';
       }
-
-      return { debit, credit, netBalance, absBalance, vatEst, risk, riskAmount, conclusion };
+      return { debit, credit, balance, risk, riskAmount, conclusion };
     }
 
-    function getGlobalAnalytics() {
-      let totalDebit = 0;
-      let totalCredit = 0;
-      let totalRiskAmount = 0;
-      let highRiskCount = 0;
-      let mediumRiskCount = 0;
-      let lowRiskCount = 0;
-
-      const byGroup = {};
-
-      state.accounts.forEach((acc) => {
-        const a = analyzeAccount(acc);
-        totalDebit = round2(totalDebit + a.debit);
-        totalCredit = round2(totalCredit + a.credit);
-        totalRiskAmount = round2(totalRiskAmount + a.riskAmount);
-        if (a.risk === 'high') highRiskCount++;
-        else if (a.risk === 'medium') mediumRiskCount++;
-        else lowRiskCount++;
-
-        if (!byGroup[acc.group]) {
-          byGroup[acc.group] = { group: acc.group, count: 0, debit: 0, credit: 0, riskAmount: 0 };
-        }
-        byGroup[acc.group].count++;
-        byGroup[acc.group].debit = round2(byGroup[acc.group].debit + a.debit);
-        byGroup[acc.group].credit = round2(byGroup[acc.group].credit + a.credit);
-        byGroup[acc.group].riskAmount = round2(byGroup[acc.group].riskAmount + a.riskAmount);
+    function getTxMetrics() {
+      const count = state.transactions.length;
+      if (!count) {
+        return { hasData: false, count: 0, totalHT: 0, totalTVA: 0, totalTTC: 0, atRiskTTC: 0, low: 0, medium: 0, high: 0, complianceRate: null };
+      }
+      let totalHT = 0, totalTVA = 0, totalTTC = 0, atRiskTTC = 0, low = 0, medium = 0, high = 0;
+      state.transactions.forEach((tx) => {
+        const r = detectTxRisk(tx);
+        totalHT = round2(totalHT + r.ht);
+        totalTVA = round2(totalTVA + r.tva);
+        totalTTC = round2(totalTTC + r.ttc);
+        if (r.level === 'low') low++;
+        else if (r.level === 'medium') { medium++; atRiskTTC = round2(atRiskTTC + r.ttc); }
+        else { high++; atRiskTTC = round2(atRiskTTC + r.ttc); }
       });
-
-      const total = state.accounts.length || 1;
-      const complianceIndex = Math.round((lowRiskCount / total) * 100);
-      const balanceDiff = round2(totalDebit - totalCredit);
-
       return {
-        totalDebit,
-        totalCredit,
-        balanceDiff,
-        totalRiskAmount,
-        highRiskCount,
-        mediumRiskCount,
-        lowRiskCount,
-        complianceIndex,
-        groupList: Object.values(byGroup)
+        hasData: true,
+        count,
+        totalHT,
+        totalTVA,
+        totalTTC,
+        atRiskTTC,
+        low,
+        medium,
+        high,
+        complianceRate: Math.round((low / count) * 100)
       };
     }
 
-    function triggerDownload(filename, content, mime) {
+    function calculateOnlyFromForm() {
+      const label = (document.getElementById('tx-label')?.value || '').trim() || 'معاملة';
+      const ht = Math.max(0, parseFloat(document.getElementById('tx-ht')?.value) || 0);
+      const vatRate = Math.max(0, parseFloat(document.getElementById('tx-rate')?.value) || 0);
+      const type = document.getElementById('tx-type')?.value || 'purchase';
+      const payment = document.getElementById('tx-payment')?.value || 'bank';
+      const hasInvoice = Boolean(document.getElementById('tx-has-invoice')?.checked);
+      const res = detectTxRisk({ label, ht, vatRate, type, payment, hasInvoice });
+      state.calcPreview = { label, ...res };
+      showBanner('info', `تم الحساب: TVA = ${formatDZD(res.tva)} ، المجموع TTC = ${formatDZD(res.ttc)}`);
+      renderPage();
+    }
+
+    function handleTxSubmit(e) {
+      e.preventDefault();
+      const label = (document.getElementById('tx-label')?.value || '').trim();
+      const reference = (document.getElementById('tx-ref')?.value || '').trim();
+      const date = document.getElementById('tx-date')?.value || new Date().toISOString().slice(0, 10);
+      const type = document.getElementById('tx-type')?.value || 'purchase';
+      const payment = document.getElementById('tx-payment')?.value || 'bank';
+      const counterpartyTaxId = (document.getElementById('tx-tax-id')?.value || '').trim();
+      const ht = parseFloat(document.getElementById('tx-ht')?.value);
+      const vatRate = parseFloat(document.getElementById('tx-rate')?.value);
+      const hasInvoice = Boolean(document.getElementById('tx-has-invoice')?.checked);
+
+      if (!label || !reference || isNaN(ht) || ht < 0 || isNaN(vatRate) || vatRate < 0) {
+        showBanner('error', 'يرجى إدخال اسم المعاملة، المرجع، المبلغ (HT)، ومعدل TVA بشكل صحيح.');
+        return;
+      }
+
+      if (state.editingTxId) {
+        state.transactions = state.transactions.map((t) =>
+          t.id === state.editingTxId
+            ? { ...t, label, reference, date, type, payment, counterpartyTaxId, ht: round2(ht), vatRate: round2(vatRate), hasInvoice }
+            : t
+        );
+        logActivity(`تعديل معاملة (${reference}) — ${label}`);
+        state.editingTxId = null;
+        showBanner('success', 'تم تحديث المعاملة بنجاح.');
+      } else {
+        state.transactions.unshift({
+          id: Date.now(),
+          label,
+          reference,
+          date,
+          type,
+          payment,
+          counterpartyTaxId,
+          ht: round2(ht),
+          vatRate: round2(vatRate),
+          hasInvoice
+        });
+        logActivity(`إضافة معاملة (${reference}) — ${label}`);
+        showBanner('success', 'تم حفظ المعاملة وحساب الضرائب والمخاطر بنجاح.');
+      }
+
+      saveJson(STORAGE_TX, state.transactions);
+      renderPage();
+    }
+
+    function editTx(id) {
+      const target = state.transactions.find((t) => t.id === id);
+      if (!target) return;
+      state.editingTxId = id;
+      state.page = 'calculator';
+      renderChrome();
+      renderPage();
+      setTimeout(() => {
+        if (document.getElementById('tx-label')) {
+          document.getElementById('tx-label').value = target.label;
+          document.getElementById('tx-ref').value = target.reference;
+          document.getElementById('tx-date').value = target.date;
+          document.getElementById('tx-type').value = target.type;
+          document.getElementById('tx-payment').value = target.payment;
+          document.getElementById('tx-tax-id').value = target.counterpartyTaxId || '';
+          document.getElementById('tx-ht').value = target.ht;
+          document.getElementById('tx-rate').value = target.vatRate;
+          document.getElementById('tx-has-invoice').checked = Boolean(target.hasInvoice);
+        }
+      }, 20);
+    }
+
+    function deleteTx(id) {
+      state.transactions = state.transactions.filter((t) => t.id !== id);
+      if (state.selectedTxId === id) state.selectedTxId = null;
+      saveJson(STORAGE_TX, state.transactions);
+      logActivity('حذف معاملة');
+      showBanner('success', 'تم حذف المعاملة.');
+      renderPage();
+    }
+
+    function saveSettings(e) {
+      e.preventDefault();
+      state.config.companyName = (document.getElementById('cfg-company')?.value || '').trim();
+      state.config.nif = (document.getElementById('cfg-nif')?.value || '').trim();
+      state.config.nis = (document.getElementById('cfg-nis')?.value || '').trim();
+      state.config.ifu = (document.getElementById('cfg-ifu')?.value || '').trim();
+      state.config.standardVat = Math.max(0, parseFloat(document.getElementById('cfg-std-vat')?.value) || 19);
+      state.config.reducedVat = Math.max(0, parseFloat(document.getElementById('cfg-red-vat')?.value) || 9);
+      state.config.cashLimitDzd = Math.max(0, parseFloat(document.getElementById('cfg-cash-limit')?.value) || 100000);
+      saveJson(STORAGE_CFG, state.config);
+      logActivity('حفظ معلومات NIF/NIS/IFU ومعدلات TVA');
+      showBanner('success', 'تم حفظ الإعدادات الجزائرية بنجاح.');
+      renderPage();
+    }
+
+    function downloadFile(name, content, mime) {
       const blob = new Blob([content], { type: mime });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = filename;
+      a.download = name;
       document.body.appendChild(a);
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      logActivity(`تنزيل ملف: ${filename}`);
-      renderPage();
+      logActivity(`تنزيل ملف: ${name}`);
+      showBanner('success', `تم تنزيل ${name}`);
     }
 
-    function exportAccountsCSV() {
-      const headers = ['Code', 'Name', 'Group', 'Debit_DZD', 'Credit_DZD', 'NetBalance_DZD', 'Risk', 'RiskAmount_DZD', 'Conclusion'];
+    function exportCSV() {
+      const headers = ['Code', 'Name', 'Group', 'Debit_DZD', 'Credit_DZD', 'Balance_DZD', 'Risk', 'Conclusion'];
       const rows = [headers.join(',')];
       state.accounts.forEach((acc) => {
         const a = analyzeAccount(acc);
@@ -361,87 +530,29 @@
           `"${acc.group.replace(/"/g, '""')}"`,
           a.debit,
           a.credit,
-          a.netBalance,
+          a.balance,
           a.risk,
-          a.riskAmount,
           `"${a.conclusion.replace(/"/g, '""')}"`
         ].join(','));
       });
-      triggerDownload('taxguard-18-accounts-analysis.csv', '\uFEFF' + rows.join('\n'), 'text/csv;charset=utf-8;');
+      downloadFile('taxguard-18-accounts.csv', '\uFEFF' + rows.join('\n'), 'text/csv;charset=utf-8;');
     }
 
-    function exportAnalysisTXT() {
-      const g = getGlobalAnalytics();
-      const lines = state.accounts.map((acc) => {
-        const a = analyzeAccount(acc);
-        return `[${acc.code}] ${acc.name} (${acc.group}) | مدين: ${a.debit} | دائن: ${a.credit} | رصيد: ${a.netBalance} | خطر: ${a.risk} | ${a.conclusion}`;
-      });
-      const text =
-        `TaxGuard AI — Analytical Report (${state.accounts.length} Accounts)\n` +
-        `Total Debit: ${g.totalDebit} | Total Credit: ${g.totalCredit} | Risk Exposure: ${g.totalRiskAmount} | Compliance: ${g.complianceIndex}%\n\n` +
-        lines.join('\n');
-      triggerDownload('taxguard-analytical-conclusions.txt', text, 'text/plain;charset=utf-8;');
-    }
-
-    function exportJSON() {
-      triggerDownload('taxguard-accounts.json', JSON.stringify(state.accounts, null, 2), 'application/json');
-    }
-
-    function importJSON(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const data = JSON.parse(String(reader.result));
-          if (Array.isArray(data) && data.length) {
-            state.accounts = data;
-            persistAccounts();
-            logActivity(`استيراد ملف JSON: ${file.name}`);
-            renderPage();
-          }
-        } catch (_) {}
-      };
-      reader.readAsText(file);
-    }
-
-    function resetAccounts() {
-      state.accounts = [...defaultAccounts];
-      persistAccounts();
-      logActivity('استعادة الحسابات الـ 18 الافتراضية');
-      renderPage();
-    }
-
-    function handleAddAccount(e) {
-      e.preventDefault();
-      const code = (document.getElementById('a-code')?.value || '').trim() || '699';
-      const name = (document.getElementById('a-name')?.value || '').trim() || 'حساب تحليلي جديد';
-      const group = document.getElementById('a-group')?.value || 'الأعباء';
-      const debit = parseFloat(document.getElementById('a-debit')?.value) || 0;
-      const credit = parseFloat(document.getElementById('a-credit')?.value) || 0;
-      const vatRate = parseFloat(document.getElementById('a-vat')?.value) || 0;
-      const deductible = Boolean(document.getElementById('a-deductible')?.checked);
-      const cash = Boolean(document.getElementById('a-cash')?.checked);
-      const hasInvoice = Boolean(document.getElementById('a-invoice')?.checked);
-
-      state.accounts.unshift({ code, name, group, debit, credit, vatRate, deductible, cash, hasInvoice });
-      persistAccounts();
-      logActivity(`إضافة حساب [${code}] ${name}`);
-      renderPage();
-    }
-
-    function askAssistant(preset) {
-      const inp = document.getElementById('ai-input');
+    function runAssistant(preset) {
+      const inp = document.getElementById('ai-q');
       const q = (preset ?? inp?.value ?? '').trim();
       state.aiQuestion = q;
-      const g = getGlobalAnalytics();
-      const risky = state.accounts.filter((a) => analyzeAccount(a).risk !== 'low');
+      const m = getTxMetrics();
+      const riskyAcc = state.accounts.filter((a) => analyzeAccount(a).risk !== 'low');
+      const riskyTx = state.transactions.filter((t) => detectTxRisk(t).level !== 'low');
 
-      state.aiReply =
-        `تحليل ${state.accounts.length} حساباً (مؤشر الامتثال ${g.complianceIndex}% — إجمالي المخاطر ${money(g.totalRiskAmount)}):\n` +
-        risky.slice(0, 6).map((acc) => `• [${acc.code}] ${acc.name}: ${analyzeAccount(acc).conclusion}`).join('\n');
+      const txSummary = m.hasData
+        ? `المعاملات المسجلة: ${m.count} | نسبة الامتثال: ${m.complianceRate}% | مبالغ معرضة للخطر: ${formatDZD(m.atRiskTTC)} (${riskyTx.length} تنبيه).`
+        : 'لا توجد معاملات مسجلة حالياً في السجل.';
 
-      if (q) logActivity(`سؤال المساعد: ${q}`);
+      const accSummary = riskyAcc.slice(0, 5).map((a) => `• [${a.code}] ${a.name}: ${analyzeAccount(a).conclusion}`).join('\n');
+      state.aiReply = `${txSummary}\n\nاستنتاجات أبرز الحسابات المعرضة للخطر:\n${accSummary}`;
+      if (q) logActivity(`سؤال المساعد الذكي: ${q}`);
       renderPage();
     }
 
@@ -479,7 +590,7 @@
     function navigateTo(key) {
       state.page = key;
       closeMenu();
-      logActivity(`فتح صفحة: ${labelsMap[state.lang][key] || key}`);
+      hideBanner();
       renderChrome();
       renderPage();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -488,15 +599,8 @@
     function setLanguage(lang) {
       state.lang = lang;
       document.documentElement.lang = lang;
-      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-      document.getElementById('lang-switcher').value = lang;
+      document.documentElement.dir = dict[lang].dir;
       renderChrome();
-      renderPage();
-    }
-
-    function setCurrency(curr) {
-      state.currency = curr;
-      document.getElementById('curr-switcher').value = curr;
       renderPage();
     }
 
@@ -507,7 +611,7 @@
     }
 
     function renderChrome() {
-      const L = labelsMap[state.lang];
+      const L = dict[state.lang].labels;
       document.getElementById('header-page-title').textContent = L[state.page] || state.page;
 
       document.getElementById('menu-items-container').innerHTML = menuExtraKeys.map((key) => {
@@ -522,35 +626,32 @@
         `;
       }).join('');
 
-      document.getElementById('bottom-nav-12').innerHTML = bottom12Keys.map((key) => {
+      document.getElementById('bottom-nav-10').innerHTML = bottom10Keys.map((key) => {
         const active = state.page === key;
         return `
-          <button onclick="navigateTo('${key}')" class="min-w-[64px] flex-1 flex flex-col items-center justify-center gap-1 rounded-xl px-1.5 py-1.5 text-[10px] font-bold transition ${
+          <button onclick="navigateTo('${key}')" class="min-w-[66px] flex-1 flex flex-col items-center justify-center gap-1 rounded-xl px-1.5 py-1.5 text-[10px] font-bold transition ${
             active ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
           }">
             ${icons[key]}
-            <span class="truncate max-w-[62px]">${L[key]}</span>
+            <span class="truncate max-w-[64px]">${L[key]}</span>
           </button>
         `;
       }).join('');
     }
 
-    function renderAccountsAnalyticalTable(list) {
+    function renderAccountsTable() {
       const badge = {
-        low: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
-        medium: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
-        high: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300'
+        low: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300',
+        medium: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300',
+        high: 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300'
       };
-      const riskText = { low: 'منخفض', medium: 'متوسط', high: 'مرتفع' };
-
       return `
         <div class="overflow-x-auto">
           <table class="w-full text-start text-xs sm:text-sm">
             <thead>
-              <tr class="border-b border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
+              <tr class="border-b border-slate-200 dark:border-slate-800 text-xs text-slate-500">
                 <th class="pb-3 px-2 text-start">الرمز</th>
                 <th class="pb-3 px-2 text-start">الحساب</th>
-                <th class="pb-3 px-2 text-start">المجموعة</th>
                 <th class="pb-3 px-2 text-start">مدين</th>
                 <th class="pb-3 px-2 text-start">دائن</th>
                 <th class="pb-3 px-2 text-start">الرصيد</th>
@@ -559,18 +660,17 @@
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-              ${list.map((acc) => {
+              ${state.accounts.map((acc) => {
                 const a = analyzeAccount(acc);
                 return `
-                  <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                    <td class="py-3 px-2 font-mono font-bold">${acc.code}</td>
-                    <td class="py-3 px-2 font-bold">${acc.name}</td>
-                    <td class="py-3 px-2 text-xs text-slate-500">${acc.group}</td>
-                    <td class="py-3 px-2 font-mono">${money(a.debit)}</td>
-                    <td class="py-3 px-2 font-mono">${money(a.credit)}</td>
-                    <td class="py-3 px-2 font-mono font-bold">${money(a.netBalance)}</td>
-                    <td class="py-3 px-2"><span class="rounded-full px-2.5 py-1 text-xs font-bold ${badge[a.risk]}">${riskText[a.risk]}</span></td>
-                    <td class="py-3 px-2 text-xs max-w-sm text-slate-700 dark:text-slate-300">${a.conclusion}</td>
+                  <tr>
+                    <td class="py-2.5 px-2 font-mono font-bold">${acc.code}</td>
+                    <td class="py-2.5 px-2 font-bold">${acc.name}</td>
+                    <td class="py-2.5 px-2 font-mono">${formatDZD(a.debit)}</td>
+                    <td class="py-2.5 px-2 font-mono">${formatDZD(a.credit)}</td>
+                    <td class="py-2.5 px-2 font-mono font-bold">${formatDZD(a.balance)}</td>
+                    <td class="py-2.5 px-2"><span class="rounded-full px-2 py-0.5 text-xs font-bold ${badge[a.risk]}">${a.risk}</span></td>
+                    <td class="py-2.5 px-2 text-xs max-w-xs">${a.conclusion}</td>
                   </tr>
                 `;
               }).join('')}
@@ -580,149 +680,179 @@
       `;
     }
 
-    function renderGroupSummaryTable(groupList) {
-      return `
-        <div class="overflow-x-auto">
-          <table class="w-full text-start text-xs sm:text-sm">
-            <thead>
-              <tr class="border-b border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
-                <th class="pb-3 px-2 text-start">المجموعة المحاسبية</th>
-                <th class="pb-3 px-2 text-start">عدد الحسابات</th>
-                <th class="pb-3 px-2 text-start">إجمالي المدين</th>
-                <th class="pb-3 px-2 text-start">إجمالي الدائن</th>
-                <th class="pb-3 px-2 text-start">مبالغ معرضة للخطر</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-              ${groupList.map((g) => `
-                <tr>
-                  <td class="py-3 px-2 font-bold">${g.group}</td>
-                  <td class="py-3 px-2 font-mono">${g.count}</td>
-                  <td class="py-3 px-2 font-mono">${money(g.debit)}</td>
-                  <td class="py-3 px-2 font-mono">${money(g.credit)}</td>
-                  <td class="py-3 px-2 font-mono font-bold text-rose-600 dark:text-rose-400">${money(g.riskAmount)}</td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
-        </div>
-      `;
-    }
-
     function renderPage() {
       const container = document.getElementById('page-container');
-      const g = getGlobalAnalytics();
-      const groups = ['ALL', ...g.groupList.map((x) => x.group)];
-      const filteredAccounts = state.groupFilter === 'ALL'
-        ? state.accounts
-        : state.accounts.filter((a) => a.group === state.groupFilter);
+      const m = getTxMetrics();
 
       if (state.page === 'dashboard') {
         container.innerHTML = `
           <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="rounded-2xl border border-indigo-200 dark:border-indigo-900/50 bg-white dark:bg-slate-900 p-4 shadow-sm">
-              <p class="text-xs font-semibold text-indigo-600 dark:text-indigo-400">عدد الحسابات المحللة</p>
-              <p class="mt-1.5 text-2xl font-extrabold">${state.accounts.length}</p>
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm">
+              <p class="text-xs font-bold text-slate-500">نسبة الامتثال (معاملات حقيقية)</p>
+              <p class="mt-1.5 text-2xl font-extrabold text-indigo-600 dark:text-indigo-400">${m.hasData ? m.complianceRate + '%' : '—'}</p>
+              <p class="mt-1 text-xs text-slate-500">${m.hasData ? m.low + ' متوافقة من ' + m.count : 'لا توجد معاملات بعد'}</p>
             </div>
-            <div class="rounded-2xl border border-emerald-200 dark:border-emerald-900/50 bg-white dark:bg-slate-900 p-4 shadow-sm">
-              <p class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">مؤشر الامتثال</p>
-              <p class="mt-1.5 text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">${g.complianceIndex}%</p>
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm">
+              <p class="text-xs font-bold text-slate-500">إجمالي المبالغ (HT)</p>
+              <p class="mt-1.5 font-mono text-lg font-extrabold">${formatDZD(m.totalHT)}</p>
+              <p class="mt-1 text-xs text-slate-500">${m.count} معاملة</p>
             </div>
-            <div class="rounded-2xl border border-rose-200 dark:border-rose-900/50 bg-white dark:bg-slate-900 p-4 shadow-sm">
-              <p class="text-xs font-semibold text-rose-600 dark:text-rose-400">إجمالي المبالغ المعرضة للخطر</p>
-              <p class="mt-1.5 font-mono text-lg font-extrabold text-rose-600 dark:text-rose-400">${money(g.totalRiskAmount)}</p>
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm">
+              <p class="text-xs font-bold text-slate-500">إجمالي TVA</p>
+              <p class="mt-1.5 font-mono text-lg font-extrabold text-cyan-600 dark:text-cyan-400">${formatDZD(m.totalTVA)}</p>
+              <p class="mt-1 text-xs text-slate-500">TTC: ${formatDZD(m.totalTTC)}</p>
             </div>
-            <div class="rounded-2xl border border-amber-200 dark:border-amber-900/50 bg-white dark:bg-slate-900 p-4 shadow-sm">
-              <p class="text-xs font-semibold text-amber-600 dark:text-amber-400">الفرق بين المدين والدائن</p>
-              <p class="mt-1.5 font-mono text-lg font-extrabold text-amber-600 dark:text-amber-400">${money(g.balanceDiff)}</p>
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm">
+              <p class="text-xs font-bold text-slate-500">مبالغ تحت التنبيه / الخطر</p>
+              <p class="mt-1.5 font-mono text-lg font-extrabold text-rose-600 dark:text-rose-400">${formatDZD(m.atRiskTTC)}</p>
+              <p class="mt-1 text-xs text-slate-500">High: ${m.high} | Medium: ${m.medium}</p>
             </div>
           </section>
 
           <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-3">
-            <h2 class="text-lg font-extrabold">جدول التحليل حسب المجموعات المحاسبية</h2>
-            ${renderGroupSummaryTable(g.groupList)}
-          </section>
-
-          <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-3">
-            <h2 class="text-lg font-extrabold">جدول الحسابات (${state.accounts.length}) والاستنتاجات</h2>
-            ${renderAccountsAnalyticalTable(state.accounts)}
-          </section>
-        `;
-        return;
-      }
-
-      if (state.page === 'transactions') {
-        container.innerHTML = `
-          <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h2 class="text-lg font-extrabold">صفحة الحسابات والمعاملات (${filteredAccounts.length})</h2>
-              <select onchange="state.groupFilter = this.value; renderPage();" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-xs font-bold">
-                ${groups.map((grp) => `<option value="${grp}" ${state.groupFilter === grp ? 'selected' : ''}>${grp === 'ALL' ? 'كل المجموعات' : grp}</option>`).join('')}
-              </select>
-            </div>
-            ${renderAccountsAnalyticalTable(filteredAccounts)}
-          </section>
-        `;
-        return;
-      }
-
-      if (state.page === 'invoices') {
-        container.innerHTML = `
-          <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-4">
-            <h2 class="text-lg font-extrabold">صفحة الفواتير والوثائق المؤيدة للحسابات</h2>
-            ${renderAccountsAnalyticalTable(state.accounts.filter((a) => !a.hasInvoice || a.vatRate > 0))}
+            <h2 class="text-base font-extrabold">جدول الحسابات (${state.accounts.length} حساباً) والاستنتاجات</h2>
+            ${renderAccountsTable()}
           </section>
         `;
         return;
       }
 
       if (state.page === 'calculator') {
+        const prev = state.calcPreview ? `
+          <div class="mt-4 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50/60 dark:bg-indigo-950/30 p-4 text-xs sm:text-sm space-y-1">
+            <p class="font-extrabold">نتيجة الحساب الفوري (${state.calcPreview.label}):</p>
+            <p class="font-mono">HT: ${formatDZD(state.calcPreview.ht)} | TVA (${state.calcPreview.rate}%): ${formatDZD(state.calcPreview.tva)} | TTC: ${formatDZD(state.calcPreview.ttc)}</p>
+            <p class="font-bold">مستوى الخطورة: ${state.calcPreview.level.toUpperCase()} — ${state.calcPreview.reasons.join(' ')}</p>
+          </div>
+        ` : '';
+
         container.innerHTML = `
           <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-4">
-            <h2 class="text-lg font-extrabold">إضافة حساب جديد وتحليله مباشرة</h2>
-            <form onsubmit="handleAddAccount(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <h2 class="text-lg font-extrabold">${state.editingTxId ? 'تعديل معاملة' : 'حاسبة TVA وإضافة معاملة'}</h2>
+            <form onsubmit="handleTxSubmit(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               <div>
-                <label class="block text-xs font-bold mb-1">رمز الحساب</label>
-                <input id="a-code" type="text" required placeholder="628" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm" />
+                <label class="block text-xs font-bold mb-1">اسم المعاملة</label>
+                <input id="tx-label" type="text" required placeholder="مثال: شراء معدات" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm" />
               </div>
               <div>
-                <label class="block text-xs font-bold mb-1">اسم الحساب</label>
-                <input id="a-name" type="text" required placeholder="مصاريف صيانة وتأمين" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm" />
+                <label class="block text-xs font-bold mb-1">رقم الفاتورة / المرجع</label>
+                <input id="tx-ref" type="text" required placeholder="FAC-2026-01" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm" />
               </div>
               <div>
-                <label class="block text-xs font-bold mb-1">المجموعة</label>
-                <select id="a-group" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm">
-                  <option value="الأعباء">الأعباء</option>
-                  <option value="الإيرادات">الإيرادات</option>
-                  <option value="الأصول الثابتة">الأصول الثابتة</option>
-                  <option value="الأصول الجارية">الأصول الجارية</option>
-                  <option value="الخصوم الجارية">الخصوم الجارية</option>
-                  <option value="الضرائب والرسوم">الضرائب والرسوم</option>
-                  <option value="الخزينة">الخزينة</option>
-                  <option value="رؤوس الأموال">رؤوس الأموال</option>
+                <label class="block text-xs font-bold mb-1">التاريخ</label>
+                <input id="tx-date" type="date" value="${new Date().toISOString().slice(0, 10)}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">النوع</label>
+                <select id="tx-type" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm">
+                  <option value="purchase">مشتريات تشغيلية قابلة للخصم</option>
+                  <option value="sale">مبيعات / خدمات خاضعة</option>
+                  <option value="personal">مصروف شخصي / غير مبرر</option>
+                  <option value="exempt">عملية معفاة (0%)</option>
                 </select>
               </div>
               <div>
-                <label class="block text-xs font-bold mb-1">نسبة الضريبة (%)</label>
-                <input id="a-vat" type="number" step="0.01" min="0" value="19" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm" />
+                <label class="block text-xs font-bold mb-1">طريقة الدفع</label>
+                <select id="tx-payment" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm">
+                  <option value="bank">تحويل بنكي / شيك</option>
+                  <option value="cash">دفع نقدي</option>
+                </select>
               </div>
               <div>
-                <label class="block text-xs font-bold mb-1">مدين</label>
-                <input id="a-debit" type="number" step="0.01" min="0" value="50000" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm" />
+                <label class="block text-xs font-bold mb-1">NIF / IFU المتعامل</label>
+                <input id="tx-tax-id" type="text" placeholder="000016000000000" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm" />
               </div>
               <div>
-                <label class="block text-xs font-bold mb-1">دائن</label>
-                <input id="a-credit" type="number" step="0.01" min="0" value="0" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm" />
+                <label class="block text-xs font-bold mb-1">المبلغ قبل الضريبة (HT - DZD)</label>
+                <input id="tx-ht" type="number" step="0.01" min="0" required placeholder="10000" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm" />
               </div>
-              <div class="sm:col-span-2 flex flex-wrap items-center gap-4 pt-4">
-                <label class="flex items-center gap-1.5 text-xs font-bold"><input id="a-deductible" type="checkbox" checked class="h-4 w-4" /> قابل للخصم</label>
-                <label class="flex items-center gap-1.5 text-xs font-bold"><input id="a-cash" type="checkbox" class="h-4 w-4" /> نقدي</label>
-                <label class="flex items-center gap-1.5 text-xs font-bold"><input id="a-invoice" type="checkbox" checked class="h-4 w-4" /> فاتورة متوفرة</label>
+              <div>
+                <label class="block text-xs font-bold mb-1">نسبة TVA (%)</label>
+                <input id="tx-rate" type="number" step="0.01" min="0" required value="${state.config.standardVat}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm" />
               </div>
-              <div class="sm:col-span-2 lg:col-span-4">
-                <button type="submit" class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-extrabold text-white hover:bg-indigo-700">إضافة وتحليل الحساب</button>
+              <div class="flex items-end pb-2">
+                <label class="flex items-center gap-2 text-xs font-bold cursor-pointer">
+                  <input id="tx-has-invoice" type="checkbox" checked class="h-4 w-4 rounded text-indigo-600" />
+                  <span>فاتورة رسمية متوفرة</span>
+                </label>
+              </div>
+              <div class="sm:col-span-2 lg:col-span-3 flex flex-wrap gap-2">
+                <button type="button" onclick="calculateOnlyFromForm()" class="rounded-xl border border-indigo-600 bg-indigo-50 dark:bg-indigo-950/40 px-4 py-2.5 text-sm font-extrabold text-indigo-600">حساب فوري</button>
+                <button type="submit" class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-extrabold text-white hover:bg-indigo-700">${state.editingTxId ? 'حفظ التعديل' : 'حفظ المعاملة'}</button>
               </div>
             </form>
+            ${prev}
+          </section>
+        `;
+        return;
+      }
+
+      if (state.page === 'transactions') {
+        const filtered = state.transactions.filter((t) => {
+          const r = detectTxRisk(t);
+          const q = state.searchQuery.trim().toLowerCase();
+          if (q && !`${t.label} ${t.reference}`.toLowerCase().includes(q)) return false;
+          if (state.statusFilter !== 'ALL' && r.level !== state.statusFilter) return false;
+          if (state.dateFrom && t.date < state.dateFrom) return false;
+          if (state.dateTo && t.date > state.dateTo) return false;
+          return true;
+        });
+
+        container.innerHTML = `
+          <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-lg font-extrabold">المعاملات المسجلة (${filtered.length})</h2>
+              <button onclick="navigateTo('calculator')" class="rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-extrabold text-white">+ إضافة معاملة</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <input type="text" value="${state.searchQuery}" oninput="state.searchQuery = this.value; renderPage();" placeholder="بحث..." class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs" />
+              <select onchange="state.statusFilter = this.value; renderPage();" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-bold">
+                <option value="ALL">كل الحالات</option>
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+              </select>
+              <input type="date" value="${state.dateFrom}" onchange="state.dateFrom = this.value; renderPage();" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs" />
+              <input type="date" value="${state.dateTo}" onchange="state.dateTo = this.value; renderPage();" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs" />
+            </div>
+            ${filtered.length === 0 ? `
+              <p class="py-6 text-center text-xs text-slate-500">لا توجد معاملات حالياً. اضغطي على "الحاسبة" لإضافة معاملة وحسابها.</p>
+            ` : `
+              <div class="overflow-x-auto">
+                <table class="w-full text-start text-xs sm:text-sm">
+                  <thead>
+                    <tr class="border-b border-slate-200 dark:border-slate-800 text-xs text-slate-500">
+                      <th class="pb-3 px-2 text-start">المرجع</th>
+                      <th class="pb-3 px-2 text-start">المعاملة</th>
+                      <th class="pb-3 px-2 text-start">HT</th>
+                      <th class="pb-3 px-2 text-start">TVA</th>
+                      <th class="pb-3 px-2 text-start">TTC</th>
+                      <th class="pb-3 px-2 text-start">الخطر</th>
+                      <th class="pb-3 px-2 text-start">إجراء</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                    ${filtered.map((t) => {
+                      const r = detectTxRisk(t);
+                      return `
+                        <tr>
+                          <td class="py-2.5 px-2 font-mono">${t.reference}</td>
+                          <td class="py-2.5 px-2 font-bold">${t.label}</td>
+                          <td class="py-2.5 px-2 font-mono">${formatDZD(r.ht)}</td>
+                          <td class="py-2.5 px-2 font-mono">${formatDZD(r.tva)}</td>
+                          <td class="py-2.5 px-2 font-mono font-bold">${formatDZD(r.ttc)}</td>
+                          <td class="py-2.5 px-2 font-bold">${r.level.toUpperCase()}</td>
+                          <td class="py-2.5 px-2 flex gap-1">
+                            <button onclick="editTx(${t.id})" class="rounded bg-indigo-50 dark:bg-indigo-950 px-2 py-1 text-xs font-bold text-indigo-600">تعديل</button>
+                            <button onclick="deleteTx(${t.id})" class="rounded bg-rose-50 dark:bg-rose-950 px-2 py-1 text-xs font-bold text-rose-600">حذف</button>
+                          </td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            `}
           </section>
         `;
         return;
@@ -731,14 +861,10 @@
       if (state.page === 'assistant') {
         container.innerHTML = `
           <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-4">
-            <h2 class="text-lg font-extrabold">صفحة المساعد الذكي للاستنتاجات والتحليلات</h2>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="askAssistant('تحليل الحسابات المعرضة للخطر')" class="rounded-xl bg-slate-100 dark:bg-slate-800 px-3 py-1.5 text-xs font-bold">استنتاجات المخاطر</button>
-              <button type="button" onclick="askAssistant('ملخص الامتثال الكلي')" class="rounded-xl bg-slate-100 dark:bg-slate-800 px-3 py-1.5 text-xs font-bold">ملخص الامتثال</button>
-            </div>
+            <h2 class="text-lg font-extrabold">المساعد الذكي للتدقيق والاستنتاجات</h2>
             <div class="flex gap-2">
-              <input id="ai-input" type="text" value="${state.aiQuestion}" placeholder="اسألي المساعد عن أي حساب أو استنتاج..." class="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm" />
-              <button type="button" onclick="askAssistant()" class="rounded-xl bg-indigo-600 px-5 py-2 text-sm font-extrabold text-white hover:bg-indigo-700">تحليل</button>
+              <input id="ai-q" type="text" value="${state.aiQuestion}" placeholder="اسألي عن المخاطر أو الاستنتاجات..." class="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm" />
+              <button onclick="runAssistant()" class="rounded-xl bg-indigo-600 px-5 py-2 text-sm font-extrabold text-white">تحليل</button>
             </div>
             <div class="rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50/60 dark:bg-indigo-950/30 p-4 text-xs sm:text-sm whitespace-pre-line leading-relaxed">${state.aiReply}</div>
           </section>
@@ -746,39 +872,30 @@
         return;
       }
 
-      if (state.page === 'files') {
+      if (state.page === 'files' || state.page === 'reports') {
         container.innerHTML = `
           <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-4">
-            <h2 class="text-lg font-extrabold">صفحة حفظ الملفات وتنزيل الجداول والتحليلات</h2>
-            <div class="flex flex-wrap gap-2.5">
-              <button type="button" onclick="exportAccountsCSV()" class="rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-indigo-700">تنزيل CSV</button>
-              <button type="button" onclick="exportAnalysisTXT()" class="rounded-xl bg-cyan-600 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-cyan-700">تنزيل الاستنتاجات (TXT)</button>
-              <button type="button" onclick="exportJSON()" class="rounded-xl border border-indigo-600 px-4 py-2.5 text-xs font-extrabold text-indigo-600 dark:text-indigo-300">تنزيل نسخة JSON</button>
+            <h2 class="text-lg font-extrabold">الملفات والتقارير والطباعة</h2>
+            <p class="text-xs text-slate-600 dark:text-slate-300">المؤسسة: ${state.config.companyName || '—'} | NIF: ${state.config.nif || '—'} | NIS: ${state.config.nis || '—'} | IFU: ${state.config.ifu || '—'}</p>
+            <div class="flex flex-wrap gap-2 no-print">
+              <button onclick="exportCSV()" class="rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-extrabold text-white">تنزيل CSV</button>
+              <button onclick="window.print()" class="rounded-xl bg-cyan-600 px-4 py-2.5 text-xs font-extrabold text-white">طباعة / PDF</button>
             </div>
-            <div>
-              <label class="block text-xs font-bold mb-1">استعادة ملف JSON</label>
-              <input type="file" accept="application/json,.json" onchange="importJSON(event)" class="block w-full text-xs text-slate-500 file:me-3 file:rounded-xl file:border-0 file:bg-slate-100 dark:file:bg-slate-800 file:px-3.5 file:py-2 file:text-xs file:font-bold" />
-            </div>
+            ${renderAccountsTable()}
           </section>
         `;
         return;
       }
 
-      if (state.page === 'compliance') {
+      if (state.page === 'risk') {
+        const risky = state.transactions.filter((t) => detectTxRisk(t).level !== 'low');
         container.innerHTML = `
-          <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-4">
-            <h2 class="text-lg font-extrabold">صفحة فحص الامتثال والمخالفات</h2>
-            ${renderAccountsAnalyticalTable(state.accounts.filter((a) => analyzeAccount(a).risk !== 'low'))}
-          </section>
-        `;
-        return;
-      }
-
-      if (state.page === 'reports') {
-        container.innerHTML = `
-          <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-4">
-            <h2 class="text-lg font-extrabold">صفحة التقارير والاستنتاجات التحليلية</h2>
-            ${renderGroupSummaryTable(g.groupList)}
+          <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-3">
+            <h2 class="text-lg font-extrabold">كشف المخاطر الضريبية (${risky.length})</h2>
+            ${risky.length === 0 ? '<p class="text-xs text-slate-500">لا توجد معاملات تحت التنبيه أو الخطر حالياً.</p>' : risky.map((t) => {
+              const r = detectTxRisk(t);
+              return `<div class="rounded-xl border border-slate-200 dark:border-slate-800 p-3 text-xs space-y-1"><strong>${t.label} (${r.level.toUpperCase()}):</strong> ${r.reasons.join(' ')} — <em>${r.actions.join(' ')}</em></div>`;
+            }).join('')}
           </section>
         `;
         return;
@@ -787,30 +904,18 @@
       if (state.page === 'regulations') {
         container.innerHTML = `
           <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-2">
-            <h2 class="text-lg font-extrabold">صفحة اللوائح وقواعد التحليل</h2>
-            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">يتم تقييم الحسابات وفق توفر الفاتورة، القابلية للخصم، مراقبة الحركات النقدية، وتحليل الأرصدة المدينة والدائنة.</p>
+            <h2 class="text-lg font-extrabold">اللوائح وقواعد الفحص</h2>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">يتم الفحص وفق توفر الفاتورة، القابلية للخصم، مراقبة السقف النقدي، ومعدلات TVA المرجعية (${state.config.standardVat}% و ${state.config.reducedVat}%).</p>
           </section>
         `;
         return;
       }
 
-      if (state.page === 'deadlines') {
+      if (state.page === 'activity') {
         container.innerHTML = `
           <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-2">
-            <h2 class="text-lg font-extrabold">صفحة المواعيد الضريبية</h2>
-            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">مراجعة الحسابات الـ 18 وتصفية الاستنتاجات ذات المخاطر قبل موعد التصريح.</p>
-          </section>
-        `;
-        return;
-      }
-
-      if (state.page === 'history') {
-        container.innerHTML = `
-          <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-2">
-            <h2 class="text-lg font-extrabold">صفحة السجل</h2>
-            <ul class="list-disc ps-5 text-xs sm:text-sm space-y-1 text-slate-700 dark:text-slate-300">
-              ${state.activities.map((a) => `<li>${a}</li>`).join('')}
-            </ul>
+            <h2 class="text-lg font-extrabold">سجل النشاط</h2>
+            <ul class="list-disc ps-5 text-xs sm:text-sm space-y-1">${state.activities.map((a) => `<li>${a.text} (${a.time})</li>`).join('') || '<li>لا يوجد نشاط بعد.</li>'}</ul>
           </section>
         `;
         return;
@@ -818,8 +923,20 @@
 
       container.innerHTML = `
         <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm space-y-4">
-          <h2 class="text-lg font-extrabold">صفحة الإعدادات</h2>
-          <button type="button" onclick="resetAccounts()" class="rounded-xl border border-rose-500 px-4 py-2 text-xs font-extrabold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30">استعادة الحسابات الـ 18 الافتراضية</button>
+          <h2 class="text-lg font-extrabold">الإعدادات والجزائر (NIF / NIS / IFU — DZD)</h2>
+          <form onsubmit="saveSettings(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div><label class="block text-xs font-bold mb-1">اسم المؤسسة</label><input id="cfg-company" type="text" value="${state.config.companyName}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" /></div>
+            <div><label class="block text-xs font-bold mb-1">NIF</label><input id="cfg-nif" type="text" value="${state.config.nif}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" /></div>
+            <div><label class="block text-xs font-bold mb-1">NIS</label><input id="cfg-nis" type="text" value="${state.config.nis}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" /></div>
+            <div><label class="block text-xs font-bold mb-1">IFU</label><input id="cfg-ifu" type="text" value="${state.config.ifu}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" /></div>
+            <div><label class="block text-xs font-bold mb-1">معدل TVA عادي (%)</label><input id="cfg-std-vat" type="number" step="0.01" value="${state.config.standardVat}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" /></div>
+            <div><label class="block text-xs font-bold mb-1">معدل TVA مخفض (%)</label><input id="cfg-red-vat" type="number" step="0.01" value="${state.config.reducedVat}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" /></div>
+            <div><label class="block text-xs font-bold mb-1">سقف الدفع النقدي (DZD)</label><input id="cfg-cash-limit" type="number" step="1" value="${state.config.cashLimitDzd}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm" /></div>
+            <div class="sm:col-span-2 lg:col-span-3 flex gap-2">
+              <button type="submit" class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-extrabold text-white">حفظ الإعدادات</button>
+              <button type="button" onclick="state.transactions=[]; saveJson(STORAGE_TX,[]); renderPage(); showBanner('info','تم مسح المعاملات.');" class="rounded-xl border border-rose-500 px-4 py-2.5 text-xs font-extrabold text-rose-600">مسح المعاملات</button>
+            </div>
+          </form>
         </section>
       `;
     }
@@ -834,8 +951,8 @@
         setTimeout(() => {
           splash.classList.add('hidden');
           app.classList.remove('hidden');
-        }, 450);
-      }, 2000);
+        }, 350);
+      }, 1200);
     });
   </script>
 </body>
